@@ -1,0 +1,2994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Astrava AI - Personalized Learning Bot</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+  <style>
+    /* (your same CSS, unchanged) */
+   body {
+  margin:0;
+  padding:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:#000;
+  color:#fff;
+  overflow-x: hidden;
+  overflow-y: auto;   /* allow vertical scroll */
+  position:relative;
+}
+    .star{position:absolute;background:#fff;border-radius:50%;opacity:0.3;animation:twinkle 2s infinite alternate;}
+    @keyframes twinkle { from{opacity:0.3} to{opacity:0.8}}
+    @keyframes spin { to { transform: rotate(360deg) } }
+    .sidebar { position:fixed; left:0; top:0; bottom:0; width:250px; background:rgba(0,0,0,0.8); padding:20px; overflow-y:auto; border-right:1px solid rgba(255,255,255,0.1); display:flex; flex-direction:column;}
+    .sidebar ul{list-style:none;padding:0;margin:0;flex-grow:1;}
+    .sidebar li{margin-bottom:10px;cursor:pointer;padding:10px;border-radius:8px;transition:background 0.3s;}
+    .sidebar li:hover{background:rgba(255,255,255,0.06)}
+    .sidebar .section-title{font-weight:bold;margin-top:20px;color:#aaa;}
+    .sidebar .history-item{display:flex;justify-content:space-between;align-items:center;}
+    .sidebar .delete-btn{background:none;border:none;color:#ff4d4d;cursor:pointer;font-size:12px;opacity:0.7;}
+    .profile-section{margin-top:auto;display:flex;align-items:center;padding:10px;border-top:1px solid rgba(255,255,255,0.1);cursor:pointer;}
+    .profile-icon{width:30px;height:30px;background:#4caf50;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;margin-right:10px;}
+   .main {
+  margin-left:250px;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:20px;
+  position:relative;
+}
+    .input-container{width:60%;max-width:800px;position:relative;display:flex;align-items:center;}
+    .input-bar{flex-grow:1;padding:15px 150px 15px 50px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:30px;color:#fff;font-size:16px;}
+    .upload-btn{position:absolute;left:15px;top:50%;transform:translateY(-50%);background:none;border:none;color:#fff;cursor:pointer;font-size:20px;}
+    .style-selector{position:absolute;right:100px;top:50%;transform:translateY(-50%);background:none;border:none;color:#fff;cursor:pointer;font-size:16px;display:flex;align-items:center;}
+    .style-selector button{background:rgba(255,255,255,0.05);border:none;color:#fff;cursor:pointer;padding:5px 10px;border-radius:20px;display:flex;align-items:center;}
+    .dropdown-menu{position:absolute;top:auto;bottom:100%;right:0;background:#222;border:1px solid #444;border-radius:12px;display:none;z-index:10;width:250px;padding:10px 0;box-shadow:0 4px 20px rgba(0,0,0,0.5);margin-bottom:10px;}
+    .dropdown-menu div{padding:10px 20px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;}
+    .dropdown-menu div:hover{background:#333;}
+    .dropdown-menu div.selected::after{content:'✓';color:#fff;}
+    .voice-btn,.send-btn{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#333;border:none;color:#fff;cursor:pointer;font-size:16px;}
+    .voice-btn{right:50px}.send-btn{right:10px}
+    .chat-area{width:60%;max-width:800px;height:60vh;overflow-y:auto;margin-bottom:20px;padding:20px;background:rgba(0,0,0,0.5);border-radius:10px;display:none;}
+    .message{margin-bottom:15px;padding:10px;border-radius:8px;}
+    .user-message{background:rgba(255,255,255,0.1);text-align:right;}
+    .bot-message{background:rgba(0,0,0,0.3);text-align:left;}
+    .visual .bot-message img{max-width:100%;border-radius:8px;}
+    .auditory .bot-message audio{width:100%;}
+    .kinesthetic .bot-message .interactive{border:1px solid #fff;padding:10px;cursor:pointer;}
+    .gamified .bot-message .game{background:#333;padding:20px;text-align:center;}
+    .focus-timer{position:fixed;bottom:20px;right:20px;background:#111;padding:10px;border-radius:8px;display:none;}
+    @media (prefers-reduced-motion: reduce) { .star { animation: none; } }
+    .logo{display:flex;align-items:center;gap:12px;cursor:pointer;transition:opacity 0.3s ease;}
+    .logo:hover{opacity:0.8;}
+    .logo img{height:150px;width:150px;object-fit:contain;filter:drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+    border-radius:70%;}
+    .logo-text{font-size:50px;font-weight:700;letter-spacing:-0.5px;background:linear-gradient(135deg,#ffffff 0%,#e0e0e0 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;}
+
+    .bot-message h3 {
+      margin-top: 18px;
+      font-size: 18px;
+      color: #4caf50;
+    }
+
+    .bot-message strong {
+      color: #00e5ff;
+    }
+
+    .bot-message ul {
+      margin-left: 20px;
+    }
+
+    .bot-message li {
+      margin-bottom: 6px;
+    }
+
+    .bot-message {
+      line-height: 1.6;
+    }
+
+
+    /* ==== Streak card styles ==== */
+.streak-panel {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 320px;
+  background: linear-gradient(180deg, #0f1720, #0a0d10);
+  border: 1px solid rgba(255,255,255,0.06);
+  padding: 12px;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 13px;
+  z-index: 50;
+}
+.streak-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.streak-title { font-weight:700; color:#fff; font-size:15px; }
+.streak-sub { color:#9aa6b2; font-size:12px; margin-top:2px; }
+.streak-week { display:flex; gap:8px; align-items:center; justify-content:space-between; padding:10px 6px; background:rgba(255,255,255,0.02); border-radius:10px; }
+.streak-week .day { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:600; color:#cbd5e1; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.04); }
+.streak-week .day.met { background: linear-gradient(180deg,#4caf50,#2ea44f); color:#fff; box-shadow:0 4px 10px rgba(46,164,79,0.18); border: none; }
+.streak-week .day.today { outline: 2px dashed rgba(255,255,255,0.06); }
+.streak-footer { margin-top:10px; background:rgba(255,255,255,0.02); padding:8px;border-radius:8px; display:flex;align-items:center;justify-content:space-between; color:#9aa6b2; font-size:13px; }
+.streak-panel a#streakViewLink { color:#ff7b00; text-decoration:none; font-weight:600; }
+  
+  #streakToggleBtn {
+  position: fixed;
+  top: 120px;
+  right: 10px;
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(180deg,#ff7b00,#ff4500);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(255,123,0,0.4);
+  z-index: 60;
+  transition: transform 0.2s ease;
+}
+
+#streakToggleBtn:hover {
+  transform: scale(1.1);
+}
+
+.streak-panel {
+  position: fixed;
+  top: 20px;
+  right: -350px;
+  width: 320px;
+  transition: right 0.3s ease;
+}
+.streak-panel.open {
+  right: 20px;
+}
+
+
+
+.badge{
+
+display:inline-block;
+padding:8px 14px;
+border-radius:20px;
+background:linear-gradient(45deg,#ff7b00,#ff4500);
+margin:5px;
+font-weight:600;
+
+}
+
+/* add to your <style> block in home.ejs */
+#monthlyCalendar { margin-top: 12px; }
+.cal-day { background: rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.04); }
+.cal-day.today { box-shadow: 0 6px 14px rgba(0,0,0,0.6); }
+#calendarHeader button { background: transparent; color: #ddd; font-size: 22px; border: none; cursor: pointer; width:36px; height:36px; border-radius:50%; }
+#calendarHeader button:hover { background: rgba(255,255,255,0.03); }
+
+/* ══ ACHIEVEMENTS ══ */
+.award-row { display:flex; align-items:flex-start; gap:14px; padding:14px 0; border-bottom:1px solid #f3f4f6; }
+.award-row:last-child { border-bottom:none; }
+.award-icon-wrap { width:52px; height:52px; border-radius:50%; background:#e5e7eb; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; position:relative; }
+.award-icon-wrap.earned { background:linear-gradient(135deg,#a855f7,#ec4899); box-shadow:0 4px 14px rgba(168,85,247,0.35); }
+.award-icon-wrap.earned-gold { background:linear-gradient(135deg,#f59e0b,#ef4444); box-shadow:0 4px 14px rgba(245,158,11,0.35); }
+.award-icon-wrap.earned-blue { background:linear-gradient(135deg,#3b82f6,#6366f1); box-shadow:0 4px 14px rgba(99,102,241,0.35); }
+.award-yet { position:absolute; bottom:-2px; left:50%; transform:translateX(-50%); background:#9ca3af; color:#fff; font-size:8px; font-weight:700; padding:2px 5px; border-radius:20px; white-space:nowrap; }
+.award-info { flex:1; min-width:0; }
+.award-name { font-size:15px; font-weight:700; color:#1a1a2e; margin-bottom:2px; }
+.award-desc { font-size:13px; color:#6b7280; margin-bottom:8px; line-height:1.4; }
+.award-prog-wrap { position:relative; height:7px; background:#e5e7eb; border-radius:99px; overflow:hidden; margin-bottom:5px; }
+.award-prog-fill { height:100%; border-radius:99px; background:linear-gradient(90deg,#6366f1,#8b5cf6); transition:width 0.6s ease; }
+.award-pill { display:inline-block; background:#eff6ff; color:#3b82f6; border-radius:20px; font-size:12px; font-weight:600; padding:3px 10px; }
+.award-pill.earned-pill { background:#f0fdf4; color:#16a34a; }
+.award-check { width:28px; height:28px; border-radius:50%; background:#22c55e; display:flex; align-items:center; justify-content:center; color:#fff; font-size:14px; flex-shrink:0; }
+
+/* calendar day circles */
+.ach-day {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  margin: 0 auto;
+  transition: transform 0.15s, box-shadow 0.15s;
+  user-select: none;
+}
+.ach-day:hover { transform: scale(1.12); box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+.ach-day.completed { background: #a3e635; color: #1a2e05; box-shadow: 0 3px 10px rgba(132,204,22,0.4); }
+.ach-day.today-day { background: #334155; color: #fff; box-shadow: 0 3px 10px rgba(51,65,85,0.35); }
+.ach-day.today-day.completed { background: #84cc16; color: #1a2e05; outline: 3px solid #334155; outline-offset: 1px; }
+.ach-day.empty { background: transparent; cursor: default; pointer-events: none; }
+#achCalGrid { min-height: 220px; }
+
+/* ══ SENTINEL ══ */
+#sentinelPanel {
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  width: 300px;
+  background: linear-gradient(180deg, #0a0f1a, #060910);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  border-radius: 16px;
+  padding: 16px;
+  z-index: 300;
+  color: #fff;
+  box-shadow: 0 8px 40px rgba(99,102,241,0.18);
+  display: none;
+  font-size: 13px;
+}
+#sentinelPanel.active { display: block; }
+.sentinel-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.sentinel-title { font-weight:800; font-size:15px; background:linear-gradient(90deg,#818cf8,#c084fc); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.sentinel-cam-wrap { position:relative; width:100%; border-radius:10px; overflow:hidden; background:#000; margin-bottom:10px; height:110px; }
+#sentinelVideo { width:100%; height:110px; object-fit:cover; opacity:0.7; }
+#sentinelCanvas { position:absolute; top:0; left:0; width:100%; height:110px; }
+.emotion-state { display:flex; align-items:center; gap:10px; padding:10px; background:rgba(255,255,255,0.03); border-radius:10px; margin-bottom:10px; border:1px solid rgba(255,255,255,0.05); }
+.emotion-emoji { font-size:28px; line-height:1; }
+.emotion-label { font-size:13px; color:#94a3b8; }
+.emotion-name { font-size:15px; font-weight:700; color:#e2e8f0; text-transform:capitalize; }
+.sentinel-bar { height:4px; border-radius:4px; background:rgba(255,255,255,0.06); margin-top:4px; overflow:hidden; }
+.sentinel-bar-fill { height:100%; border-radius:4px; background:linear-gradient(90deg,#818cf8,#c084fc); transition:width 0.6s ease; }
+.sentinel-adapt-btn { width:100%; padding:9px; border:none; border-radius:9px; background:linear-gradient(90deg,#6366f1,#8b5cf6); color:#fff; font-weight:700; cursor:pointer; font-size:13px; margin-bottom:8px; transition:opacity 0.2s; }
+.sentinel-adapt-btn:hover { opacity:0.85; }
+.sentinel-adapt-btn:disabled { opacity:0.4; cursor:not-allowed; }
+.sentinel-sounds { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+.sound-btn { padding:5px 9px; border-radius:20px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.04); color:#94a3b8; cursor:pointer; font-size:12px; transition:all 0.2s; }
+.sound-btn.active { background:rgba(99,102,241,0.25); border-color:#6366f1; color:#a5b4fc; }
+.sentinel-status { font-size:11px; color:#64748b; text-align:center; margin-top:4px; }
+#sentinelToggleBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border-radius: 50%;
+  display: flex; align-items:center; justify-content:center;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(99,102,241,0.45);
+  z-index: 400;
+  border: none;
+  color: #fff;
+  transition: transform 0.2s ease;
+}
+#sentinelToggleBtn:hover { transform: scale(1.1); }
+.sentinel-adapted-badge {
+  display:inline-block; background:linear-gradient(90deg,#6366f1,#8b5cf6);
+  color:#fff; font-size:10px; font-weight:700; padding:2px 8px;
+  border-radius:20px; margin-bottom:6px; letter-spacing:0.5px;
+}
+
+/* ══ VIDEO RESULTS CARD ══ */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 6px;
+}
+.video-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+}
+.video-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(99,102,241,0.45);
+  box-shadow: 0 8px 28px rgba(99,102,241,0.18);
+}
+.video-thumb-wrap {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%; /* 16:9 */
+  background: linear-gradient(135deg, #0f172a, #1e1b4b);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.video-thumb-wrap img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.video-thumb-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+}
+.video-play-btn {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0);
+  transition: background 0.2s;
+}
+.video-card:hover .video-play-btn { background: rgba(0,0,0,0.35); }
+.video-play-icon {
+  width: 40px; height: 40px;
+  background: rgba(255,255,255,0.9);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.2s, transform 0.2s;
+}
+.video-card:hover .video-play-icon { opacity: 1; transform: scale(1); }
+.video-info { padding: 10px 12px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.video-title {
+  font-size: 13px; font-weight: 700;
+  color: #e2e8f0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.video-channel {
+  font-size: 11px; color: #818cf8; font-weight: 600;
+}
+.video-meta {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px; color: #64748b; margin-top: auto; padding-top: 6px;
+}
+.video-badge {
+  padding: 2px 7px; border-radius: 20px; font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.4px;
+}
+.video-badge.crash-course  { background: rgba(245,158,11,0.15); color: #f59e0b; }
+.video-badge.tutorial      { background: rgba(34,197,94,0.15);  color: #22c55e; }
+.video-badge.deep-dive     { background: rgba(99,102,241,0.2);  color: #818cf8; }
+.video-badge.project       { background: rgba(236,72,153,0.15); color: #f472b6; }
+.video-badge.lecture       { background: rgba(148,163,184,0.15);color: #94a3b8; }
+.video-badge.beginner      { background: rgba(34,197,94,0.1);   color: #4ade80; }
+.video-badge.intermediate  { background: rgba(251,146,60,0.1);  color: #fb923c; }
+.video-badge.advanced      { background: rgba(239,68,68,0.1);   color: #f87171; }
+.video-source-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: rgba(255,0,0,0.1); border: 1px solid rgba(255,0,0,0.2);
+  border-radius: 8px; padding: 4px 10px;
+  font-size: 12px; color: #f87171; font-weight: 600; margin-bottom: 10px;
+}
+.video-results-header {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 10px;
+}
+.video-results-title {
+  font-size: 14px; font-weight: 700; color: #c4b5fd;
+  display: flex; align-items: center; gap: 8px;
+}
+
+  </style>
+
+  <!-- face-api.js for SENTINEL -->
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <!-- Markdown -> HTML -->
+<script src="https://cdn.jsdelivr.net/npm/marked@4.3.0/marked.min.js"></script>
+  <!-- Sanitize HTML -->
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@2.4.0/dist/purify.min.js"></script>
+</head>
+<body>
+  <div class="stars"></div>
+
+  <div class="sidebar">
+    <ul>
+      <li onclick="createNewSession()"><i class="fa-solid fa-pencil"></i> New Chat</li>
+      <li onclick="showAchievements()"><i class="fa-solid fa-trophy"></i> Achievements</li>
+     <li onclick="window.location.href='/learning-path-home'"><i class="fa-solid fa-road"></i> Learning Path</li>
+     <li onclick="window.location.href='/learning-path-quiz'"><i class="fa-solid fa-circle-question"></i> Quiz</li>
+      <li onclick="openLeadership()"><i class="fa-solid fa-shield-halved"></i> Leadership</li>
+      <li onclick="toggleSentinel()"><i class="fa-solid fa-brain"></i> SENTINEL Focus AI</li>
+      <li onclick="showSettings()"><i class="fa-solid fa-gear"></i> Settings</li>
+      <li class="section-title">History</li>
+      <!-- dynamic history items inserted here -->
+    </ul>
+    <div class="profile-section" onclick="showProfile()">
+      <div class="profile-icon">S</div>
+      <span>Srikanth</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="logo">
+      <img src="/uploads/astrava_logo.png" alt="Astrava">
+      <span class="logo-text">Astrava Ai</span>
+    </div>
+
+
+
+
+
+<!-- Leadership Panel -->
+<div id="leadershipPanel" style="position:fixed;right:20px;top:20px;width:360px;background:linear-gradient(180deg,#ffffff06,#00000012);padding:12px;border-radius:12px;display:none;z-index:70;color:#fff;">
+  <h3 style="margin:0 0 8px 0;">Leadership Board</h3>
+  <div id="leaderList" style="max-height:220px;overflow:auto;margin-bottom:8px;"></div>
+  <div style="margin-top:8px;">
+    <input id="inviteEmail" placeholder="Invite by email" style="width:100%;padding:8px;border-radius:8px;border:none;margin-bottom:6px;" />
+    <button onclick="inviteCompetitor()" style="width:100%;padding:10px;border-radius:8px;background:#ff7b00;border:none;color:#fff;">Invite & Compete</button>
+  </div>
+  <div style="margin-top:8px;text-align:center;">
+    <button onclick="closeLeadership()" style="background:#333;border:none;padding:6px 10px;border-radius:8px;color:#fff;">Close</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ACHIEVEMENTS PANEL
+═══════════════════════════════════════════ -->
+<div id="achievementsOverlay" onclick="if(event.target===this)closeAchievements()"
+  style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:200;overflow-y:auto;padding:20px;box-sizing:border-box">
+
+  <div id="achievementsPanel"
+    style="max-width:480px;margin:0 auto;background:#fff;border-radius:20px;overflow:hidden;color:#1a1a2e;box-shadow:0 20px 60px rgba(0,0,0,0.4)">
+
+    <!-- Header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 22px 16px;border-bottom:1px solid #f0f0f0">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:1.25rem;font-weight:800;color:#1a1a2e">Learning awards</span>
+        <span title="Earn awards by learning consistently!" style="width:20px;height:20px;border:1.5px solid #9ca3af;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#9ca3af;cursor:help">i</span>
+      </div>
+      <button onclick="closeAchievements()"
+        style="background:none;border:none;font-size:22px;cursor:pointer;color:#6b7280;line-height:1;padding:4px">✕</button>
+    </div>
+
+    <!-- Awards list -->
+    <div id="awardsListContainer" style="padding:18px 22px 0">
+      <!-- injected by JS -->
+      <div style="text-align:center;padding:24px;color:#9ca3af;font-size:14px">Loading awards…</div>
+    </div>
+
+    <!-- Progress / Calendar section -->
+    <div style="padding:22px;border-top:1px solid #f0f0f0;margin-top:8px">
+      <h2 style="font-size:1.5rem;font-weight:800;margin-bottom:16px;color:#1a1a2e">Progress</h2>
+
+      <!-- Calendar header -->
+      <div style="background:#fff;border-radius:14px;padding:18px;box-shadow:0 2px 12px rgba(0,0,0,0.07)">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+          <button id="achCalPrev" onclick="achCalNavigate(-1)"
+            style="width:32px;height:32px;border:none;background:none;cursor:pointer;font-size:20px;color:#555;border-radius:50%;display:flex;align-items:center;justify-content:center">‹</button>
+          <span id="achCalTitle" style="font-weight:700;font-size:16px;color:#1a1a2e">Mar 2026</span>
+          <button id="achCalNext" onclick="achCalNavigate(1)"
+            style="width:32px;height:32px;border:none;background:none;cursor:pointer;font-size:20px;color:#555;border-radius:50%;display:flex;align-items:center;justify-content:center">›</button>
+        </div>
+
+        <!-- Day-of-week headers -->
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px">
+          <div style="text-align:center;font-size:12px;font-weight:600;color:#9ca3af;padding:4px 0">S</div>
+          <div style="text-align:center;font-size:12px;font-weight:600;color:#9ca3af;padding:4px 0">M</div>
+          <div style="text-align:center;font-size:12px;font-weight:600;color:#9ca3af;padding:4px 0">T</div>
+          <div style="text-align:center;font-size:12px;font-weight:600;color:#9ca3af;padding:4px 0">W</div>
+          <div style="text-align:center;font-size:12px;font-weight:600;color:#9ca3af;padding:4px 0">T</div>
+          <div style="text-align:center;font-size:12px;font-weight:600;color:#9ca3af;padding:4px 0">F</div>
+          <div style="text-align:center;font-size:12px;font-weight:600;color:#9ca3af;padding:4px 0">S</div>
+        </div>
+
+        <!-- Calendar grid filled by JS -->
+        <div id="achCalGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"></div>
+
+        <!-- Legend -->
+        <div style="display:flex;align-items:center;gap:16px;margin-top:12px;font-size:12px;color:#6b7280">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:14px;border-radius:50%;background:#a3e635;display:inline-block"></span>Completed</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:14px;border-radius:50%;background:#4b5563;display:inline-block"></span>Today</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:14px;border-radius:50%;background:#e5e7eb;display:inline-block"></span>Pending</span>
+        </div>
+      </div>
+
+      <!-- Streak counters -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">
+        <div style="background:#f9fafb;border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:1.8rem;font-weight:800;color:#1a1a2e" id="achCurrentStreak">—</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:2px">Current streak</div>
+        </div>
+        <div style="background:#f9fafb;border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:1.8rem;font-weight:800;color:#1a1a2e" id="achBestStreak">—</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:2px">Best streak</div>
+        </div>
+        <div style="background:#f9fafb;border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:1.8rem;font-weight:800;color:#1a1a2e" id="achTotalDays">—</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:2px">Total days</div>
+        </div>
+        <div style="background:#f9fafb;border-radius:10px;padding:14px;text-align:center">
+          <div style="font-size:1.8rem;font-weight:800;color:#1a1a2e" id="achTotalSessions">—</div>
+          <div style="font-size:12px;color:#6b7280;margin-top:2px">Focus sessions</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+    <div class="chat-area" id="chatArea"></div>
+
+    <div class="input-container">
+      <button class="upload-btn" onclick="openUploadModal()" title="Upload file"><i class="fa-solid fa-paperclip"></i></button>
+      <input type="text" class="input-bar" id="userInput" placeholder="How can I help you learn today?">
+      <div class="style-selector">
+        <button id="styleButton" onclick="toggleDropdown()">Read/Write ▼</button>
+        <div class="dropdown-menu" id="styleDropdown">
+          <div id="visualOption" onclick="setStyle('visual')"><span class="icon"><i class="fa-solid fa-eye"></i></span>Visual (Images/Videos)</div>
+          <div id="auditoryOption" onclick="setStyle('auditory')"><span class="icon"><i class="fa-brands fa-audible"></i></span>Auditory (Audio)</div>
+          <div id="readwriteOption" onclick="setStyle('readwrite')"><span class="icon"><i class="fa-solid fa-book-open"></i></span>Read/Write (Text)</div>
+          <div id="kinestheticOption" onclick="setStyle('kinesthetic')"><span class="icon"><i class="fa-brands fa-square-gitlab"></i></span>Kinesthetic (Interactive Experiments)</div>
+          <div id="videoOption" onclick="setStyle('video')"><span class="icon"><i class="fa-brands fa-youtube"></i></span>Visual (Video Resources)</div>
+        </div>
+      </div>
+
+      <button class="voice-btn" onclick="activateVoiceMode()"><i class="fa-solid fa-microphone"></i></button>
+      <button class="send-btn" onclick="sendMessage()">↑</button>
+    </div>
+
+    <div style="margin-top:14px;display:flex;gap:12px;">
+      <button onclick="document.getElementById('focusTimer').style.display='block'" 
+        style="background:#ff7b00;padding:8px 15px;border:none;border-radius:8px;color:white;">
+  Start Focus Mode
+</button>
+    </div>
+  </div>
+
+  <div class="focus-timer" id="focusTimer">
+    Focus Mode: <span id="timerDisplay">25:00</span>
+    <button onclick="startTimer()">Start</button>
+    <button onclick="stopTimer()">Stop</button>
+  </div>
+
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  speechSynthesis.getVoices();
+});
+window.addEventListener("click", () => {
+  speechSynthesis.resume();
+});
+    // small helpers
+    function esc(s){ return String(s || '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+    // stars
+    function generateStars(){ const starsContainer = document.querySelector('.stars'); for (let i=0;i<100;i++){ const star=document.createElement('div'); star.className='star'; star.style.width=`${Math.random()*2+1}px`; star.style.height=star.style.width; star.style.top=`${Math.random()*100}%`; star.style.left=`${Math.random()*100}%`; star.style.animationDelay=`${Math.random()*2}s`; starsContainer.appendChild(star);} }
+    generateStars();
+
+    // client message store (session-level)
+    let clientMessages = [];
+    let currentSessionId = null; // track the session in DB
+    let currentSessionTitle = null;
+
+    // learning style (persisted)
+    let learningStyle = localStorage.getItem('learningStyle') || 'readwrite';
+    function updateStyleButton(){
+      const styleMap = {
+  visual:      'Visual (Images)',
+  auditory:    'Auditory',
+  readwrite:   'Read/Write',
+  kinesthetic: 'Kinesthetic',
+  video:       '🎥 Video',
+  gamified:    'Gamified'
+};
+      const btn = document.getElementById('styleButton');
+      if(btn) btn.innerText = `${styleMap[learningStyle] || 'Read/Write'} ▼`;
+      document.querySelectorAll('.dropdown-menu div').forEach(div=>div.classList.remove('selected'));
+      const el = document.getElementById(`${learningStyle}Option`);
+      if(el) el.classList.add('selected');
+    }
+    updateStyleButton();
+    function toggleDropdown(){ const d=document.getElementById('styleDropdown'); d.style.display = d.style.display === 'block' ? 'none' : 'block'; }
+    
+ //------set style------------   
+    function setStyle(s){
+        learningStyle = s;
+        localStorage.setItem('learningStyle', s);
+        updateStyleButton();
+        toggleDropdown();
+        }
+
+    // Convert AI Markdown -> sanitized HTML
+    function formatAIResponse(rawText){
+      if(!rawText) return '';
+      let md = String(rawText || '');
+      const html = window.marked.parse(md);
+      const clean = DOMPurify.sanitize(html, {ADD_ATTR: ['target']});
+      return clean;
+    }
+
+    // ── Render video resource cards ──────────────────────────────────
+    function renderVideoResults(videos, query, source) {
+      if (!Array.isArray(videos) || videos.length === 0) {
+        return '<p style="color:#f87171">No video results to display.</p>';
+      }
+
+      const platformIcons = {
+        'YouTube': '▶️',
+        'Coursera': '🎓',
+        'Udemy': '📚',
+        'Khan Academy': '✏️',
+        'MIT OCW': '🏛️',
+        'default': '🎬'
+      };
+
+      const sourceLabel = source === 'youtube'
+        ? `<span class="video-source-badge">
+             <span>▶</span> Live YouTube Results
+           </span>`
+        : `<span class="video-source-badge" style="background:rgba(99,102,241,0.1);border-color:rgba(99,102,241,0.3);color:#818cf8">
+             🧠 AI-Curated Resources
+           </span>`;
+
+      const cards = videos.map((v, i) => {
+        const safeTitle   = String(v.title   || `Resource ${i + 1}`);
+        const safeChannel = String(v.channel || 'Unknown');
+        const safeUrl     = String(v.url     || '#');
+        const safeDesc    = String(v.description || '');
+        const safeDur     = String(v.duration    || '');
+        const icon = platformIcons[v.platform] || platformIcons.default;
+
+        const thumbHtml = v.thumbnail
+          ? `<img src="${esc(v.thumbnail)}" loading="lazy" alt="${esc(safeTitle)}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.style.display='none'">`
+          : `<div class="video-thumb-placeholder">${icon}</div>`;
+
+        const badgeType  = String(v.type  || 'tutorial').toLowerCase().replace(/\s+/g, '-');
+        const badgeLevel = String(v.level || 'beginner').toLowerCase();
+
+        return `
+          <a class="video-card" href="${safeUrl}" target="_blank" rel="noopener noreferrer">
+            <div class="video-thumb-wrap">
+              ${thumbHtml}
+              <div class="video-play-btn">
+                <div class="video-play-icon">▶</div>
+              </div>
+            </div>
+            <div class="video-info">
+              <div class="video-title">${esc(safeTitle)}</div>
+              <div class="video-channel">▶ ${esc(safeChannel)}${v.publishedAt ? `<span style="color:#475569;font-weight:400"> · ${esc(String(v.publishedAt))}</span>` : ''}</div>
+              ${safeDesc ? `<div style="font-size:11px;color:#64748b;line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(safeDesc)}</div>` : ''}
+              <div class="video-meta">
+                <span class="video-badge ${badgeType}">${badgeType.replace(/-/g, ' ')}</span>
+                <span class="video-badge ${badgeLevel}">${badgeLevel}</span>
+                ${safeDur ? `<span style="margin-left:auto">${esc(safeDur)}</span>` : ''}
+              </div>
+            </div>
+          </a>`;
+      }).join('');
+
+      return `
+        <div class="video-results-header">
+          <div class="video-results-title">
+            🎥 Video Resources
+            <span style="font-weight:400;font-size:12px;color:#64748b">for "${esc(query || '')}"</span>
+          </div>
+          ${sourceLabel}
+        </div>
+        <div class="video-grid">${cards}</div>
+        <div style="margin-top:10px;font-size:11px;color:#475569;text-align:right">
+          Click any card to open → 
+        </div>`;
+    }
+
+    // render message (does NOT push to clientMessages)
+function addMessage(sender, contentHtml){
+  const chatArea = document.getElementById('chatArea');
+  const msg = document.createElement('div');
+  msg.classList.add('message', sender === 'user' ? 'user-message' : 'bot-message');
+
+  if (sender === 'user') {
+    msg.innerHTML = esc(contentHtml);
+  } 
+  else {
+
+    // ✅ If Pollinations image URL
+    if (typeof contentHtml === "string" &&
+        contentHtml.startsWith("https://image.pollinations.ai")) {
+
+  msg.innerHTML = `
+  <img 
+    src="${contentHtml}" 
+    loading="lazy"
+    style="max-width:100%; border-radius:10px;"
+    onerror="this.outerHTML='<p style=color:red>Image failed to load</p>';"
+  >
+`;
+    }
+
+    // ✅ If base64 image
+    else if (typeof contentHtml === "string" &&
+             contentHtml.startsWith("data:image")) {
+
+    msg.innerHTML = `
+  <img 
+    src="${contentHtml}" 
+    loading="lazy"
+    style="max-width:100%; border-radius:10px;"
+    onerror="this.outerHTML='<p style=color:red>Image failed to load</p>';"
+  >
+`;
+    }
+
+    // ✅ Otherwise treat as Markdown text
+    else {
+      const rawHtml = window.marked.parse(String(contentHtml || ''));
+      const cleanHtml = DOMPurify.sanitize(rawHtml);
+      msg.innerHTML = cleanHtml;
+
+      msg.querySelectorAll('h3').forEach(h => {
+        const next = h.nextElementSibling;
+        if (!next) return;
+        h.style.cursor = "pointer";
+        h.addEventListener("click", () => {
+          next.style.display = next.style.display === "none" ? "block" : "none";
+        });
+      });
+    }
+  }
+
+  chatArea.appendChild(msg);
+  chatArea.scrollTop = chatArea.scrollHeight;
+  chatArea.style.display = 'block';
+}
+
+    // create a new session on the server and reset UI
+    async function createNewSession(){
+  // ✅ Just reset the UI — don't create a DB record until first message is sent
+  currentSessionId    = null;
+  currentSessionTitle = null;
+  clientMessages      = [];
+  document.getElementById('chatArea').innerHTML = '';
+  document.getElementById('chatArea').style.display = 'block';
+  document.getElementById('userInput').focus();
+  // No DB call here — session is created lazily in sendMessage()
+    }
+
+    // auto-save current session to server (create/update)
+    async function autoSaveSession(){
+  // ✅ Don't save empty sessions
+  if (!clientMessages.length) return;
+
+  if (!currentSessionId) {
+    // This path should rarely hit now (sendMessage creates session first)
+    // but keep as safety net
+    const firstMsg = clientMessages.find(m => m.role === 'user')?.content || 'New Conversation';
+    try {
+      const titleResp = await fetch('/sessions/generate-title', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: firstMsg })
+      });
+      const titleData = await titleResp.json();
+      const smartTitle = titleData.title || firstMsg.slice(0, 50);
+
+      const resp = await fetch('/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: smartTitle, style: learningStyle, messages: clientMessages })
+      });
+      const data = await resp.json();
+      if(data.session?._id){
+        currentSessionId   = data.session._id;
+        currentSessionTitle = data.session.title;
+        await loadHistory();
+      }
+    } catch(err) { console.error('autoSave create failed', err); }
+    return;
+  }
+
+  // Update existing session
+  const title = currentSessionTitle || (clientMessages.find(m => m.role === 'user')?.content || 'Conversation').slice(0, 60);
+  try {
+    await fetch('/sessions', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ id: currentSessionId, title, style: learningStyle, messages: clientMessages })
+    });
+  } catch (err) {
+    console.error('Auto-save failed', err);
+  }
+    }
+
+    // send message -> call AI, store messages properly
+    async function sendMessage(){
+  const inputEl = document.getElementById('userInput');
+  const query = inputEl.value.trim();
+  if(!query) return;
+
+  // ── Step 1: Lazy session creation (non-blocking for video/image modes) ──
+  if (!currentSessionId) {
+    try {
+      const titleResp = await fetch('/sessions/generate-title', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: query })
+      });
+      const titleData = await titleResp.json();
+      const smartTitle = titleData.title || query.slice(0, 50);
+
+      const resp = await fetch('/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: smartTitle, style: learningStyle, messages: [] })
+      });
+      const data = await resp.json();
+      if (data.session && data.session._id) {
+        currentSessionId    = data.session._id;
+        currentSessionTitle = data.session.title;
+        await loadHistory();
+      } else {
+        // Session creation failed — log warning but DO NOT stop video/image search
+        console.warn('Could not create session — continuing without saving', data);
+      }
+    } catch (err) {
+      // Session creation error — log warning but DO NOT stop video/image search
+      console.warn('Session creation error — continuing without saving:', err.message);
+    }
+  }
+
+  // ── Step 2: Push user message and render ──
+  clientMessages.push({ role: 'user', content: query });
+  addMessage('user', esc(query));
+  inputEl.value = '';
+
+  // ── Step 3: Call backend AI ──
+  try {
+    // ── Visual: Image mode ──
+    if (learningStyle === "visual") {
+      const resp = await fetch("/generate-image", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: query })
+      });
+      const data = await resp.json();
+      if (data.image) {
+        clientMessages.push({ role: 'assistant', content: data.image });
+        addMessage('assistant', data.image);
+      } else {
+        addMessage('assistant', "Image generation failed.");
+      }
+      autoSaveSession().catch(()=>{});
+      return;
+    }
+
+    // ── Visual: Video Resources mode ──
+    if (learningStyle === "video") {
+      // Show a loading spinner card while fetching
+      const loadingCard = document.createElement('div');
+      loadingCard.className = 'message bot-message';
+      loadingCard.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;padding:8px 0;color:#818cf8;font-size:14px">
+          <div style="width:18px;height:18px;border:2px solid rgba(129,140,248,0.2);border-top-color:#818cf8;border-radius:50%;animation:spin .7s linear infinite"></div>
+          Searching for the best video resources for <strong style="color:#c4b5fd">"${esc(query)}"</strong>…
+        </div>`;
+      const chatArea = document.getElementById('chatArea');
+      chatArea.appendChild(loadingCard);
+      chatArea.scrollTop = chatArea.scrollHeight;
+      chatArea.style.display = 'block';
+
+      try {
+        const resp = await fetch('/search-videos', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, count: 6 })
+        });
+        const data = await resp.json();
+        loadingCard.remove();
+
+        if (data.ok && Array.isArray(data.videos) && data.videos.length > 0) {
+          const html = renderVideoResults(data.videos, query, data.source || 'ai-curated');
+          const msgEl = document.createElement('div');
+          msgEl.className = 'message bot-message';
+          msgEl.innerHTML = html;
+          chatArea.appendChild(msgEl);
+          chatArea.scrollTop = chatArea.scrollHeight;
+
+          const summaryText = `[Video resources for: ${query}]\n${data.videos.map(v => `- ${v.title} (${v.channel}) → ${v.url}`).join('\n')}`;
+          clientMessages.push({ role: 'assistant', content: summaryText });
+        } else {
+          const errMsg = data.error || 'No video results found';
+          addMessage('assistant', `⚠️ ${errMsg}. Try a more specific query like "Python for beginners tutorial".`);
+          console.warn('Video search returned no results:', data);
+        }
+      } catch (err) {
+        if (loadingCard.parentNode) loadingCard.remove();
+        addMessage('assistant', '⚠️ Video search failed — check your connection and try again.');
+        console.error('Video search error:', err);
+      }
+
+      autoSaveSession().catch(()=>{});
+      return;
+    }
+
+    // Normal text AI
+    const resp = await fetch("/ask", {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: query, style: learningStyle })
+    });
+    const data = await resp.json();
+
+    if (data.reply) {
+      clientMessages.push({ role: 'assistant', content: data.reply });
+      addMessage('assistant', formatAIResponse(data.reply));
+    } else {
+      addMessage('assistant', "Error generating response.");
+    }
+
+    // ── Step 4: Update session title after first exchange (if only 1 user msg so far) ──
+    if (clientMessages.filter(m => m.role === 'user').length === 1 && currentSessionId) {
+      try {
+        const titleResp = await fetch('/sessions/generate-title', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: query })
+        });
+        const titleData = await titleResp.json();
+        if (titleData.title) {
+          currentSessionTitle = titleData.title;
+          // update in DB via existing sessions POST
+          await fetch('/sessions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              id: currentSessionId,
+              title: titleData.title,
+              style: learningStyle,
+              messages: clientMessages
+            })
+          });
+          await loadHistory(); // refresh sidebar
+        }
+      } catch (e) {
+        console.warn('Title update failed', e);
+      }
+    }
+
+    autoSaveSession().catch(()=>{});
+
+  } catch (err) {
+    console.error(err);
+    clientMessages.push({ role:'assistant', content:'Server error. Try again.'});
+    addMessage('assistant', 'Server error. Try again.');
+    autoSaveSession().catch(()=>{});
+  }
+    }
+
+    // Press Enter to send
+    document.addEventListener('DOMContentLoaded', ()=> {
+      const inputEl = document.getElementById('userInput');
+      inputEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          sendMessage();
+        }
+      });
+    });
+
+    // ── Active document state ──
+    let activeDocName = '';
+    let activeDocContext = '';
+    let recentUploads = JSON.parse(localStorage.getItem('recentUploads') || '[]');
+
+    function openUploadModal() {
+      const modal = document.getElementById('uploadModal');
+      modal.style.display = 'flex';
+      renderRecentUploads();
+    }
+
+    function closeUploadModal() {
+      document.getElementById('uploadModal').style.display = 'none';
+      document.getElementById('pasteInput').value = '';
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('uploadModal').addEventListener('click', function(e) {
+      if (e.target === this) closeUploadModal();
+    });
+
+    function renderRecentUploads() {
+      const area = document.getElementById('recentUploadsArea');
+      const list = document.getElementById('recentUploadsList');
+      if (!recentUploads.length) { area.style.display = 'none'; return; }
+      area.style.display = 'block';
+      list.innerHTML = recentUploads.slice(0,5).map(u => `
+        <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:6px 10px;font-size:12px;color:#9ca3af;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px" title="${esc(u)}">
+          📄 ${esc(u)}
+        </div>`).join('');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      document.getElementById('dropZone').style.background = '';
+      const file = e.dataTransfer.files[0];
+      if (file) processUploadedFile(file);
+    }
+
+    function handleModalUpload(input) {
+      const file = input.files[0];
+      if (file) processUploadedFile(file);
+    }
+
+    // CTRL+V paste anywhere
+    document.addEventListener('paste', function(e) {
+      const active = document.activeElement;
+      const isInputFocused = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
+      if (isInputFocused && active.id !== 'pasteInput') return;
+      const text = e.clipboardData.getData('text');
+      if (text && text.length > 20) {
+        document.getElementById('uploadModal').style.display = 'flex';
+        document.getElementById('pasteInput').value = text;
+      }
+    });
+
+    async function submitPasteContent() {
+      const text = document.getElementById('pasteInput').value.trim();
+      if (!text) return;
+      closeUploadModal();
+      
+      if (!currentSessionId) await ensureSession(text);
+      
+      clientMessages.push({ role: 'user', content: `Analyze this content:\n\n${text.slice(0, 200)}…` });
+      addMessage('user', `Analyzing pasted content…`);
+      
+      try {
+        const resp = await fetch('/ask', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `Analyze and summarize this content, then suggest 3 things I can learn from it:\n\n${text}`, style: learningStyle })
+        });
+        const data = await resp.json();
+        if (data.reply) {
+          clientMessages.push({ role: 'assistant', content: data.reply });
+          addMessage('assistant', formatAIResponse(data.reply));
+          autoSaveSession().catch(()=>{});
+        }
+      } catch(err) { addMessage('assistant', 'Processing failed. Try again.'); }
+    }
+
+    async function ensureSession(firstMsg) {
+      if (currentSessionId) return;
+      try {
+        const titleResp = await fetch('/sessions/generate-title', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: firstMsg })
+        });
+        const titleData = await titleResp.json();
+        const resp = await fetch('/sessions', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title: titleData.title || firstMsg.slice(0,50), style: learningStyle, messages: [] })
+        });
+        const data = await resp.json();
+        if (data.session?._id) { currentSessionId = data.session._id; currentSessionTitle = data.session.title; await loadHistory(); }
+      } catch(e) { console.error('ensureSession failed', e); }
+    }
+
+    async function processUploadedFile(file) {
+      closeUploadModal();
+      
+      if (!currentSessionId) await ensureSession(`File: ${file.name}`);
+
+      // Track recent uploads
+      recentUploads = [file.name, ...recentUploads.filter(n => n !== file.name)].slice(0, 5);
+      localStorage.setItem('recentUploads', JSON.stringify(recentUploads));
+
+      // Show user message
+      const userText = `📎 Uploaded: ${file.name}`;
+      clientMessages.push({ role: 'user', content: userText });
+      addMessage('user', userText);
+
+      // Show uploading state
+      const loadingId = 'upload-loading-' + Date.now();
+      const loadingDiv = document.createElement('div');
+      loadingDiv.id = loadingId;
+      loadingDiv.className = 'message bot-message';
+      loadingDiv.innerHTML = `
+        <div style="display:flex;align-items:center;gap:10px;color:#9ca3af;font-size:14px">
+          <div style="width:16px;height:16px;border:2px solid rgba(255,255,255,0.2);border-top-color:#8b5cf6;border-radius:50%;animation:spin .7s linear infinite"></div>
+          Reading ${escHtml(file.name)}…
+        </div>`;
+      const chatArea = document.getElementById('chatArea');
+      chatArea.appendChild(loadingDiv);
+      chatArea.scrollTop = chatArea.scrollHeight;
+      chatArea.style.display = 'block';
+
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('style', learningStyle);
+      formData.append('message', '');
+
+      try {
+        const resp = await fetch('/upload', { method: 'POST', body: formData });
+        const data = await resp.json();
+        loadingDiv.remove();
+
+        if (data.reply) {
+          // Show document banner
+          showDocBanner(file.name, data.pageCount || '?');
+          activeDocName = file.name;
+          activeDocContext = data.reply.slice(0, 800);
+
+          // Build rich response card
+          const suggestedQs = data.suggestedQuestions || [];
+          const iconMap = { pdf: '📄', png: '🖼️', jpg: '🖼️', jpeg: '🖼️', gif: '🖼️', webp: '🖼️', txt: '📝', docx: '📝' };
+          const ext = file.name.split('.').pop().toLowerCase();
+          const fileIcon = iconMap[ext] || '📎';
+
+          const cardEl = document.createElement('div');
+          cardEl.className = 'message bot-message';
+          cardEl.innerHTML = `
+            <!-- File info chip -->
+            <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(99,102,241,0.12);border:1px solid rgba(99,102,241,0.25);border-radius:8px;padding:6px 12px;margin-bottom:14px;font-size:13px">
+              <span>${fileIcon}</span>
+              <span style="color:#c4b5fd;font-weight:600">${escHtml(file.name)}</span>
+              <span style="color:#6b7280">•</span>
+              <span style="color:#818cf8">I've read all ${data.pageCount || ''} pages, ready when you are!</span>
+            </div>
+            
+            <!-- AI summary -->
+            <div id="doc-summary-${loadingId}" style="margin-bottom:16px">
+              ${DOMPurify.sanitize(marked.parse(data.reply))}
+            </div>
+
+            <!-- Action buttons -->
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+              <button onclick="sendDocAction('Give me a structured summary of this document with key points, main topics, and important takeaways')" 
+                style="display:flex;align-items:center;gap:6px;padding:7px 14px;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.35);border-radius:8px;color:#c4b5fd;font-size:13px;cursor:pointer;transition:all .2s"
+                onmouseover="this.style.background='rgba(139,92,246,0.25)'" onmouseleave="this.style.background='rgba(139,92,246,0.15)'">
+                <i class="fa-solid fa-list-check" style="font-size:11px"></i> Summarize
+              </button>
+              <button onclick="sendDocAction('Create 10 flashcard-style Q&A pairs from this document that would help me study and remember the key concepts')"
+                style="display:flex;align-items:center;gap:6px;padding:7px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#9ca3af;font-size:13px;cursor:pointer;transition:all .2s"
+                onmouseover="this.style.background='rgba(255,255,255,0.08)'" onmouseleave="this.style.background='rgba(255,255,255,0.04)'">
+                <i class="fa-regular fa-clone" style="font-size:11px"></i> Flashcards
+              </button>
+              <button onclick="sendDocAction('Create a slide deck outline from this document with 8-10 slides, each with a title and 3-4 bullet points')"
+                style="display:flex;align-items:center;gap:6px;padding:7px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:8px;color:#9ca3af;font-size:13px;cursor:pointer;transition:all .2s"
+                onmouseover="this.style.background='rgba(255,255,255,0.08)'" onmouseleave="this.style.background='rgba(255,255,255,0.04)'">
+                <i class="fa-regular fa-rectangle-list" style="font-size:11px"></i> Slides
+              </button>
+            </div>
+
+            <!-- Suggested questions -->
+            ${suggestedQs.length ? `
+            <div style="display:flex;flex-direction:column;gap:6px">
+              ${suggestedQs.map(q => `
+                <button onclick="askSuggestedQ(${JSON.stringify(q)})"
+                  style="text-align:left;padding:10px 14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:8px;color:#d1d5db;font-size:13px;cursor:pointer;transition:all .2s;line-height:1.4"
+                  onmouseover="this.style.background='rgba(99,102,241,0.1)';this.style.borderColor='rgba(99,102,241,0.3)'"
+                  onmouseleave="this.style.background='rgba(255,255,255,0.03)';this.style.borderColor='rgba(255,255,255,0.08)'">
+                  ${escHtml(q)}
+                </button>`).join('')}
+            </div>` : ''}
+          `;
+
+          chatArea.appendChild(cardEl);
+          chatArea.scrollTop = chatArea.scrollHeight;
+
+          clientMessages.push({ role: 'assistant', content: `[File: ${file.name}]\n${data.reply}` });
+          autoSaveSession().catch(()=>{});
+        } else {
+          loadingDiv.remove();
+          addMessage('assistant', '⚠️ Could not process file. Please try again.');
+        }
+      } catch (err) {
+        console.error('Upload failed', err);
+        loadingDiv.remove();
+        addMessage('assistant', '⚠️ Upload failed. Check your connection and try again.');
+      }
+    }
+
+    function showDocBanner(fileName, pageCount) {
+      const banner = document.getElementById('docBanner');
+      const ext = fileName.split('.').pop().toLowerCase();
+      const icons = { pdf: '📄', png: '🖼️', jpg: '🖼️', jpeg: '🖼️', txt: '📝', docx: '📝' };
+      document.getElementById('docBannerIcon').textContent = icons[ext] || '📎';
+      document.getElementById('docBannerName').textContent = fileName;
+      document.getElementById('docBannerMeta').textContent = `${pageCount} pages read • Ask me anything about this file`;
+      banner.style.display = 'flex';
+      // Push main content down
+      document.querySelector('.main').style.paddingTop = '76px';
+    }
+
+    function clearDocument() {
+      document.getElementById('docBanner').style.display = 'none';
+      document.querySelector('.main').style.paddingTop = '20px';
+      activeDocName = '';
+      activeDocContext = '';
+    }
+
+    async function sendDocAction(prompt) {
+      const fullPrompt = activeDocContext 
+        ? `Based on the document "${activeDocName}" with this context:\n${activeDocContext}\n\n${prompt}`
+        : prompt;
+      document.getElementById('userInput').value = fullPrompt;
+      await sendMessage();
+    }
+
+    async function askSuggestedQ(question) {
+      document.getElementById('userInput').value = question;
+      await sendMessage();
+    }
+
+    function escHtml(s) {
+      return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    // save current session to server (kept for compatibility, but autosave will usually handle it)
+    async function saveCurrentSession(){
+      if (!clientMessages.length) { alert('Nothing to save!'); return; }
+      if(!currentSessionId) await createNewSession();
+      const title = (clientMessages.find(m => m.role === 'user')?.content || clientMessages[0].content || 'New Session').slice(0, 60);
+      try {
+        const resp = await fetch('/sessions', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ id: currentSessionId, title, style: learningStyle, messages: clientMessages })
+        });
+        const data = await resp.json();
+        if(data.session) {
+          alert('Session saved!');
+          await loadHistory();
+        } else {
+          console.warn('Save response', data);
+          alert('Save failed');
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Save failed');
+      }
+    }
+
+    // load history from server
+    async function loadHistory(){
+      try {
+        const ul = document.querySelector('.sidebar ul');
+        // remove previous history items (those with class history-item)
+        ul.querySelectorAll('.history-item').forEach(n => n.remove());
+
+        const res = await fetch('/sessions');
+        const data = await res.json();
+        const sessions = data.sessions || [];
+
+        sessions.forEach(s => {
+          const li = document.createElement('li');
+          li.classList.add('history-item');
+          const created = new Date(s.createdAt).toLocaleString();
+          li.innerHTML = `<span style="flex:1;cursor:pointer" onclick="loadSession('${s._id}')">${esc(s.title)} <div style="font-size:11px;color:#aaa">${created}</div></span>
+                          <button class="delete-btn" onclick="deleteSession('${s._id}')">Delete</button>`;
+          ul.appendChild(li);
+        });
+      } catch (err) {
+        console.error('Failed to load history', err);
+      }
+    }
+
+    // load one session and render
+    async function loadSession(id){
+      try {
+        const res = await fetch(`/sessions/${encodeURIComponent(id)}`);
+        const data = await res.json();
+        if(!data.session) { alert('Session not found'); return; }
+        const session = data.session;
+        // render messages
+        const chatArea = document.getElementById('chatArea');
+        chatArea.innerHTML = '';
+        clientMessages = []; // replace current messages
+        session.messages.forEach(m => {
+          clientMessages.push(m); // raw content stored on server already
+          if(m.role === 'user') addMessage('user', esc(m.content));
+          else addMessage('assistant', formatAIResponse(m.content));
+        });
+        currentSessionId = session._id;
+        currentSessionTitle = session.title;
+        showChat();
+      } catch (err) {
+        console.error(err);
+        alert('Could not load session');
+      }
+    }
+
+    // delete session
+    async function deleteSession(id){
+      if(!confirm('Delete session?')) return;
+      try {
+        await fetch(`/sessions/${encodeURIComponent(id)}`, { method: 'DELETE' });
+        // if current session deleted, reset
+        if (currentSessionId === id) {
+          currentSessionId = null;
+          clientMessages = [];
+          document.getElementById('chatArea').innerHTML = '';
+        }
+        await loadHistory();
+      } catch (err) {
+        console.error(err);
+        alert('Delete failed');
+      }
+    }
+
+    // misc placeholders
+    function showChat(){ document.getElementById('chatArea').style.display = 'block'; }
+    function showVoice(){ alert('Voice Mode: Speak your question for auditory learning.'); }
+    function showImagine(){ alert('Imagine: Generate visual aids for your concepts.'); }
+    function showSettings(){ alert('Settings'); }
+    function showProfile(){ alert('Profile'); }
+
+  // =======================
+// REAL FOCUS TRACKER
+// =======================
+
+let timerInterval;
+let currentFocusId = null;
+let focusStartTime = null;
+let remainingTime = 25 * 60;
+
+
+let activePollInterval = null;
+
+async function pollActiveFocusAndRefresh() {
+  try {
+    const resp = await fetch('/focus/active');
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (data && data.active) {
+      // streak card update removed
+    }
+  } catch (err) {
+    console.error('Active focus poll failed', err);
+  }
+}
+
+async function startTimer() {
+  document.getElementById('focusTimer').style.display = 'block';
+  const resp = await fetch('/focus/start', { method: 'POST' });
+  const data = await resp.json();
+  currentFocusId = data.focusId;
+  focusStartTime = Date.now();
+  remainingTime = 25 * 60;
+
+  // start UI timer
+  timerInterval = setInterval(() => {
+    const mins = Math.floor(remainingTime / 60);
+    const secs = remainingTime % 60;
+    document.getElementById('timerDisplay').textContent =
+      `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+    remainingTime--;
+    if (remainingTime < 0) {
+      stopTimer();
+      alert("🔥 Focus session complete!");
+    }
+  }, 1000);
+
+  // start polling streak/active session every 10s
+  if (activePollInterval) clearInterval(activePollInterval);
+  activePollInterval = setInterval(pollActiveFocusAndRefresh, 10000);
+  // also do an immediate refresh
+  pollActiveFocusAndRefresh();
+}
+
+async function stopTimer() {
+  clearInterval(timerInterval);
+  document.getElementById('focusTimer').style.display = 'none';
+  if (!currentFocusId) return;
+
+  await fetch('/focus/end', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ focusId: currentFocusId })
+  });
+
+  currentFocusId = null;
+  if (activePollInterval) { clearInterval(activePollInterval); activePollInterval = null; }
+
+  // streak card update removed
+}
+
+    // keyboard high-contrast toggle
+    document.addEventListener('keydown', (e)=>{ if(e.ctrlKey && e.key === 'c') document.body.classList.toggle('high-contrast'); });
+
+    // init: load history; lazy-create session on first message
+  (async function init() {
+  // ✅ Do NOT create a session on load — only create when user sends first message
+  await loadHistory();
+  showChat();
+  updateStyleButton();
+})();
+
+
+/* =============================
+   CHATGPT-LIKE VOICE SYSTEM
+============================= */
+let voiceModeActive = false;
+let recognition;
+let isListening = false;
+let voicesLoaded = false;
+
+/* ---------- Load Voices ---------- */
+
+function loadVoices() {
+  return new Promise(resolve => {
+    let voices = speechSynthesis.getVoices();
+
+    if (voices.length) {
+      voicesLoaded = true;
+      resolve(voices);
+    } else {
+      speechSynthesis.onvoiceschanged = () => {
+        voicesLoaded = true;
+        resolve(speechSynthesis.getVoices());
+      };
+    }
+  });
+}
+
+/* ---------- Speech Recognition ---------- */
+
+function initSpeechRecognition() {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Speech recognition not supported in this browser.");
+    return null;
+  }
+
+  const rec = new SpeechRecognition();
+
+  rec.lang = "en-US";
+  rec.continuous = false;
+  rec.interimResults = false;
+
+  return rec;
+}
+
+/* ---------- Activate Voice Mode ---------- */
+
+async function activateVoiceMode() {
+    document.querySelector(".voice-btn i").className = "fa-solid fa-stop";
+
+  if (voiceModeActive) {
+    stopVoiceMode();
+    return;
+  }
+
+  voiceModeActive = true;
+
+  learningStyle = "auditory";
+  localStorage.setItem("learningStyle", "auditory");
+  updateStyleButton();
+
+  await loadVoices();
+
+  startVoiceConversation();
+
+
+}
+
+
+function stopVoiceMode() {
+  document.querySelector(".voice-btn i").className = "fa-solid fa-microphone";
+
+  voiceModeActive = false;
+
+  if (recognition) {
+    recognition.stop();
+  }
+
+  speechSynthesis.cancel();
+
+  addMessage("assistant","🛑 Voice mode stopped.");
+  
+}
+/* ---------- Start Listening ---------- */
+
+function startVoiceConversation() {
+
+  if (isListening) return;
+
+  recognition = initSpeechRecognition();
+  if (!recognition) return;
+
+  recognition.onstart = () => {
+    isListening = true;
+    addMessage("assistant", "🎙️ Listening...");
+  };
+
+  recognition.onresult = async (event) => {
+
+    const transcript = event.results[0][0].transcript;
+
+    recognition.stop();
+    isListening = false;
+
+    addMessage("user", transcript);
+
+    await processVoiceQuery(transcript);
+  };
+
+  recognition.onend = () => {
+    isListening = false;
+  };
+
+  recognition.onerror = (e) => {
+    console.error("Speech error:", e);
+    isListening = false;
+  };
+
+  recognition.start();
+}
+
+/* ---------- Send to AI ---------- */
+
+async function processVoiceQuery(text) {
+
+  try {
+
+    const resp = await fetch("/ask", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: text,
+        style: "auditory"
+      })
+    });
+
+    const data = await resp.json();
+
+    if (!data.reply) return;
+
+    addMessage("assistant", formatAIResponse(data.reply));
+
+    speakText(data.reply);
+
+  } catch (err) {
+    console.error("Voice AI error:", err);
+  }
+}
+
+/* ---------- Clean Markdown ---------- */
+
+function stripMarkdown(md) {
+
+  return md
+    .replace(/```[\s\S]*?```/g, "")
+    .replace(/`.*?`/g, "")
+    .replace(/[#>*_\-\[\]\(\)]/g, " ")
+    .replace(/\n/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/* ---------- Speak ---------- */
+
+async function speakText(text) {
+
+  const cleanText = stripMarkdown(text);
+
+  const utterance = new SpeechSynthesisUtterance(cleanText);
+
+  const voices = speechSynthesis.getVoices();
+
+utterance.voice =
+  voices.find(v => v.name === "Google US English") ||
+  voices.find(v => v.name === "Google UK English Female") ||
+  voices.find(v => v.lang === "en-US") ||
+  voices[0];
+utterance.rate = 0.95;
+utterance.pitch = 1;
+utterance.volume = 1;
+
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utterance);
+utterance.onend = () => {
+
+  if (!voiceModeActive) return;
+
+  setTimeout(() => {
+    startVoiceConversation();
+  }, 500);
+
+};
+}
+
+
+
+
+
+
+
+// Called at init
+
+
+
+
+
+
+
+// client-side: improved openLearningPath + helpers
+async function openLearningPath() {
+  // ensure calendar state variables defined (global)
+  calendarYear = (new Date()).getFullYear();
+  calendarMonth = (new Date()).getMonth();
+
+  const main = document.querySelector('.main');
+  const chatArea = document.getElementById('chatArea');
+  chatArea.style.display = 'none';
+
+  const old = document.getElementById('learningPathView');
+  if (old) old.remove();
+
+  const container = document.createElement('div');
+  container.id = 'learningPathView';
+  container.style.width = '80%';
+  container.style.maxWidth = '1000px';
+  container.style.background = 'rgba(0,0,0,0.6)';
+  container.style.padding = '20px';
+  container.style.borderRadius = '12px';
+  container.style.marginBottom = '20px';
+
+  // fetch existing paths
+  const res = await fetch('/learning-path');
+  const data = await res.json();
+  const paths = data.paths || [];
+
+  container.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <h2>📚 Personalized Learning Path</h2>
+    </div>
+
+    <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <input id="lpTopic" placeholder="Topic (e.g. Python)" style="padding:8px;border-radius:8px;background:#111;color:#fff;border:none;min-width:180px" value="Python"/>
+        <select id="lpLevel" style="padding:8px;border-radius:8px;background:#111;color:#fff;border:none">
+          <option>Beginner</option>
+          <option>Intermediate</option>
+          <option>Advanced</option>
+        </select>
+        <input id="lpDays" type="number" min="1" value="30" style="width:80px;padding:8px;border-radius:8px;background:#111;color:#fff;border:none" />
+        <input id="lpHours" type="number" step="0.25" min="0.1" value="0.5" style="width:110px;padding:8px;border-radius:8px;background:#111;color:#fff;border:none" />
+        <button id="lpGenerateBtn" style="background:#4caf50;padding:8px 12px;border:none;border-radius:8px;color:white">Generate Path</button>
+      </div>
+      <div id="pathMeta" style="color:#9aa6b2;font-size:14px;margin-left:auto"></div>
+    </div>
+
+    <div style="margin-top:10px;display:flex;gap:10px;align-items:center">
+      <select id="lpSelect" style="padding:8px;border-radius:8px;background:#111;color:#fff;border:none;min-width:280px">
+        <option value="">Select a path...</option>
+      </select>
+    </div>
+
+    <div style="margin-top:18px">
+      <div id="pathPanel" style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start">
+        <div>
+          <div id="calendarHeader" style="display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px">
+            <button id="calPrev" style="background:none;border-radius:50%;border:none;padding:6px;cursor:pointer">‹</button>
+            <div id="calendarTitle" style="font-weight:700"></div>
+            <button id="calNext" style="background:none;border-radius:50%;border:none;padding:6px;cursor:pointer">›</button>
+          </div>
+          <div id="monthlyCalendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px"></div>
+        </div>
+
+        <aside style="background:rgba(255,255,255,0.02);padding:12px;border-radius:8px">
+          <div id="progressArea"></div>
+          <hr style="border-color:rgba(255,255,255,0.04);margin:8px 0"/>
+          <div id="taskList"></div>
+          <div id="badgeArea" style="margin-top:10px"></div>
+        </aside>
+      </div>
+    </div>
+
+    <div id="lpResult" style="margin-top:18px"></div>
+
+    <div style="margin-top:18px">
+      <button onclick="closeLearningPath()" style="background:#333;padding:8px 16px;border:none;border-radius:6px;color:white">← Back</button>
+    </div>
+  `;
+
+  main.insertBefore(container, document.querySelector('.input-container'));
+
+  // populate selector (client-side)
+  const select = document.getElementById('lpSelect');
+  paths.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p._id;
+    // store data attributes so we don't parse text
+    opt.dataset.days = p.days;
+    opt.dataset.hours = p.hoursPerDay || p.timePerDay || 0.5;
+    opt.text = `${p.topic} • ${p.days}d • ${Number(opt.dataset.hours)}h/day`;
+    select.appendChild(opt);
+  });
+
+  // handlers
+  // attach generate form handler
+  document.getElementById('lpGenerateBtn').onclick = async () => {
+    const topic = document.getElementById('lpTopic').value || 'General';
+    const level = document.getElementById('lpLevel').value || 'Beginner';
+    const days = Number(document.getElementById('lpDays').value) || 30;
+    const hours = Number(document.getElementById('lpHours').value) || 0.5;
+
+    const resp = await fetch('/learning-path/generate', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ topic, level, hoursPerDay: hours, days })
+    });
+    const body = await resp.json();
+    if (body.ok && body.path) {
+      // add option and select it
+      const p = body.path;
+      const opt = document.createElement('option');
+      opt.value = p._id;
+      opt.dataset.days = p.days || p.tasks?.length || days;
+      opt.dataset.hours = p.hoursPerDay || p.timePerDay/60 || hours;
+      opt.text = `${p.topic} • ${opt.dataset.days}d • ${Number(opt.dataset.hours)}h/day`;
+      select.appendChild(opt);
+      select.value = p._id;
+      await loadPath(p._id);
+    } else {
+      alert('Generate failed — check server logs.');
+    }
+  };
+
+  select.onchange = async () => {
+    const id = select.value;
+    if (!id) return;
+    await loadPath(id);
+  };
+
+  // if there are paths, auto-select first
+  if (paths.length) {
+    select.value = paths[0]._id;
+    await loadPath(paths[0]._id);
+  } else {
+    // nothing yet — encourage generate
+    document.getElementById('pathMeta').innerText = 'No paths yet — click Generate Path.';
+  }
+}
+
+// loadPath (fetch path, render tasks & calendar)
+async function loadPath(pathId) {
+  const pathResp = await fetch(`/learning-path/${pathId}`);
+  const pd = await pathResp.json();
+  if (!pd.ok) return alert('Could not load path');
+  const path = pd.path;
+
+  const hoursLabel = path.hoursPerDay || (path.timePerDay ? path.timePerDay/60 : 0.5);
+  document.getElementById('pathMeta').innerText = `${path.topic} • ${path.days}d • ${hoursLabel}h/day`;
+
+  // render tasks list
+  const taskList = document.getElementById('taskList');
+  taskList.innerHTML = '<h4 style="margin:0 0 8px 0">Daily Tasks</h4>';
+
+
+  if (!Array.isArray(path.tasks) || path.tasks.length === 0) {
+    taskList.innerHTML += '<div style="color:#9aa6b2">No detailed tasks in this path yet.</div>';
+  } else {
+    // For each day in path.tasks, support 2 shapes:
+    // 1) { dayNumber, todos: [ { todoId, title, durationMins, description, resources } ] }
+    // 2) { dayNumber, title, durationMins, description } (simple day)
+    path.tasks.forEach(dayObj => {
+      const dayNumber = dayObj.dayNumber || dayObj.day || (dayObj.title ? (path.tasks.indexOf(dayObj)+1) : (path.tasks.indexOf(dayObj)+1));
+      // if complex todos
+      if (Array.isArray(dayObj.todos) && dayObj.todos.length) {
+        dayObj.todos.forEach(todo => {
+          const div = document.createElement('div');
+          div.style.padding = '8px';
+          div.style.marginBottom = '8px';
+          div.style.borderRadius = '8px';
+          div.style.background = 'rgba(0,0,0,0.2)';
+          div.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div style="max-width:74%">
+                <strong>Day ${dayNumber}</strong> • ${todo.durationMins || 0}m
+                <div style="font-size:13px;color:#9aa6b2">${esc(todo.title || todo.description || '')}</div>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                <button class="markBtn" data-day="${dayNumber}" data-todo="${todo.todoId || ''}" style="padding:6px 8px;border-radius:8px;border:none;background:#4caf50;color:#000;font-weight:700">Mark</button>
+                <button class="uploadProofBtn" data-day="${dayNumber}" data-todo="${todo.todoId || ''}" style="padding:6px 8px;border-radius:8px;border:none;background:#222;color:#fff">Proof</button>
+              </div>
+            </div>
+          `;
+          taskList.appendChild(div);
+        });
+      } else {
+        // simple day object
+        const div = document.createElement('div');
+        div.style.padding = '8px';
+        div.style.marginBottom = '8px';
+        div.style.borderRadius = '8px';
+        div.style.background = 'rgba(0,0,0,0.2)';
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <strong>Day ${dayNumber}</strong> • ${dayObj.durationMins || (path.timePerDay || Math.round((hoursLabel||0.5)*60))}m
+              <div style="font-size:13px;color:#9aa6b2">${esc(dayObj.title || dayObj.description || '')}</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <button class="markBtn" data-day="${dayNumber}" style="padding:6px 8px;border-radius:8px;border:none;background:#4caf50;color:#000;font-weight:700">Mark</button>
+              <button class="uploadProofBtn" data-day="${dayNumber}" style="padding:6px 8px;border-radius:8px;border:none;background:#222;color:#fff">Proof</button>
+            </div>
+          </div>
+        `;
+        taskList.appendChild(div);
+      }
+    });
+  }
+
+  // attach handlers (unified): if todoId present, log with todoId; otherwise mark date for path
+  document.querySelectorAll('.markBtn').forEach(b => {
+    b.onclick = async (e) => {
+      const dayNumber = Number(b.dataset.day);
+      const todoId = b.dataset.todo || null;
+
+      if (todoId) {
+        // call detailed log endpoint (action = complete)
+        await fetch(`/learning-path/${path._id}/log`, {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ dayNumber, todoId, action: 'complete' })
+        });
+      } else {
+        // fallback: mark consistency for that date (simple)
+        await fetch('/consistency/mark', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json'},
+          body: JSON.stringify({ date: new Date(path.createdAt || Date.now()).toISOString(), status: 'completed', learningPath: path._id })
+        });
+      }
+      // refresh visual bits
+      await renderProgress(path, path._id);
+      await generateCalendar(path._id);
+    };
+  });
+
+  document.querySelectorAll('.uploadProofBtn').forEach(b => {
+    b.onclick = async () => {
+      const day = Number(b.dataset.day);
+      const todoId = b.dataset.todo || null;
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*,audio/*';
+      input.onchange = async () => {
+        const f = input.files[0];
+        const fd = new FormData();
+        fd.append('file', f);
+        const up = await fetch('/consistency/proof', { method: 'POST', body: fd });
+        const body = await up.json();
+        if (body.ok && body.proofUrl) {
+          if (todoId) {
+            await fetch(`/learning-path/${path._id}/log`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ dayNumber: day, todoId, action: 'complete', proofUrl: body.proofUrl })
+            });
+          } else {
+            await fetch('/consistency/mark', {
+              method: 'POST',
+              headers: {'Content-Type':'application/json'},
+              body: JSON.stringify({ date: new Date(path.createdAt || Date.now()).toISOString(), status: 'proof', learningPath: path._id, proofUrl: body.proofUrl })
+            });
+          }
+          alert('Proof uploaded and logged');
+          await renderProgress(path, path._id);
+          await generateCalendar(path._id);
+        } else alert('Upload failed');
+      };
+      input.click();
+    };
+  });
+
+  // render progress area (pass path for fallback values)
+  await renderProgress(path, pathId);
+
+  // set calendar to the path's month (current)
+  await generateCalendar(pathId);
+}
+
+// render progress: shows progress bar and streaks
+async function renderProgress(path, pathId) {
+  const stats = await (await fetch(`/consistency/stats?pathId=${encodeURIComponent(pathId)}`)).json();
+  const container = document.getElementById('progressArea');
+  if (!stats.ok) { container.innerText = 'Progress unavailable'; return; }
+
+  // fetch completed days count for path in current month
+  const monthEntries = await (await fetch(`/consistency/month?year=${calendarYear}&month=${calendarMonth}`)).json();
+  const entries = monthEntries.entries || {};
+
+  let completed = 0;
+  Object.values(entries).forEach(e => {
+    if (e && e.learningPath === pathId) {
+      if (e.status === 'completed' || e.status === 'proof') completed++;
+    }
+  });
+
+  // compute totals using selected option datasets, fall back to path values
+  const selectedOption = document.querySelector('#lpSelect').selectedOptions[0];
+  const totalDays = selectedOption ? Number(selectedOption.dataset.days || path.days || 10) : (path.days || 10);
+  const hoursPerDay = selectedOption ? Number(selectedOption.dataset.hours || path.hoursPerDay || 0.5) : (path.hoursPerDay || 0.5);
+  const percent = Math.min(100, (completed / totalDays * 100));
+
+  container.innerHTML = `
+    <div style="font-weight:700">Progress</div>
+    <div style="margin-top:6px">Current streak: <strong>${stats.currentStreak}</strong> • Best streak: <strong>${stats.bestStreak}</strong></div>
+    <div style="margin-top:8px">
+      <div style="background:#111;border-radius:8px;height:14px;width:100%"><div style="height:14px;border-radius:8px;width:${percent}% ;background:linear-gradient(90deg,#4caf50,#2ea44f)"></div></div>
+      <div style="font-size:12px;color:#9aa6b2;margin-top:6px">${completed} days completed this month</div>
+    </div>
+  `;
+}
+
+
+/* ══════════════════════════════════════
+   LEARNING PATH CALENDAR  (standalone)
+   These globals are used by openLearningPath() 
+══════════════════════════════════════ */
+let calendarYear  = (new Date()).getFullYear();
+let calendarMonth = (new Date()).getMonth();
+
+function lpCalMonthName(m) {
+  return new Date(calendarYear, m, 1).toLocaleString('default', { month: 'short' });
+}
+
+async function fetchMonthEntries(year, month) {
+  try {
+    const resp = await fetch(`/consistency/month?year=${year}&month=${month}`);
+    const data = await resp.json();
+    if (data && data.ok) return data.entries || {};
+    return {};
+  } catch (err) {
+    console.error('fetchMonthEntries failed', err);
+    return {};
+  }
+}
+
+async function generateCalendar(pathId) {
+  const container = document.getElementById("monthlyCalendar");
+  if(!container) return;
+
+  // header title
+  const titleEl = document.getElementById('calendarTitle');
+  if (titleEl) titleEl.innerText = `${lpCalMonthName(calendarMonth)} ${calendarYear}`;
+
+  // wire prev/next buttons
+  const prevBtn = document.getElementById('calPrev');
+  const nextBtn = document.getElementById('calNext');
+  if (prevBtn) prevBtn.onclick = () => {
+    calendarMonth--;
+    if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
+    generateCalendar(pathId);
+  };
+  if (nextBtn) nextBtn.onclick = () => {
+    calendarMonth++;
+    if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
+    generateCalendar(pathId);
+  };
+
+  container.innerHTML = "";
+
+  const today = new Date();
+  const isThisMonth = (today.getFullYear() === calendarYear && today.getMonth() === calendarMonth);
+
+  // fetch entries from server
+  const entries = await fetchMonthEntries(calendarYear, calendarMonth);
+
+  // compute first weekday and number of days
+  const firstWeekday = new Date(calendarYear, calendarMonth, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+
+  // render blank placeholders for alignment so that Sunday is first (matches your UI)
+  // We'll keep grid exactly 7 columns
+  for (let empty = 0; empty < firstWeekday; empty++) {
+    const ph = document.createElement('div');
+    ph.style.height = "64px"; // larger so circles are centered
+    container.appendChild(ph);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const wrapper = document.createElement('div');
+    wrapper.style.display = 'flex';
+    wrapper.style.justifyContent = 'center';
+    wrapper.style.alignItems = 'center';
+    wrapper.style.height = "64px";
+
+    const dayEl = document.createElement('button');
+    dayEl.className = 'cal-day';
+    dayEl.dataset.day = day;
+    dayEl.style.width = '48px';
+    dayEl.style.height = '48px';
+    dayEl.style.borderRadius = '50%';
+    dayEl.style.border = '1px solid rgba(255,255,255,0.06)';
+    dayEl.style.background = 'rgba(255,255,255,0.03)';
+    dayEl.style.color = '#cbd5e1';
+    dayEl.style.fontWeight = '700';
+    dayEl.style.cursor = 'pointer';
+    dayEl.style.display = 'flex';
+    dayEl.style.alignItems = 'center';
+    dayEl.style.justifyContent = 'center';
+    dayEl.style.transition = 'transform 0.12s ease, box-shadow 0.12s ease';
+
+    // hover
+    dayEl.onmouseover = () => dayEl.style.transform = 'scale(1.06)';
+    dayEl.onmouseleave = () => dayEl.style.transform = 'scale(1)';
+
+    // default text
+    dayEl.innerText = day;
+
+    // apply server state if exists
+    const s = entries[day];
+    if (s && s.status === 'completed') {
+      dayEl.style.background = 'linear-gradient(180deg,#c9ff7f,#4caf50)'; // lime -> green
+      dayEl.style.color = '#04200a';
+      dayEl.style.boxShadow = '0 6px 18px rgba(46,164,79,0.18)';
+    } else if (s && s.status === 'partial') {
+      // half-fill style via pseudo element is complex in JS; do light background
+      dayEl.style.background = 'linear-gradient(180deg,#e6e6e6,#bdbdbd)';
+      dayEl.style.color = '#222';
+    } else if (s && s.status === 'proof') {
+      dayEl.style.background = 'linear-gradient(180deg,#aaf0d1,#2fbf84)'; // different green
+      dayEl.style.color = '#04200a';
+      // small indicator for proof (dot)
+      const dot = document.createElement('span');
+      dot.style.width = '6px';
+      dot.style.height = '6px';
+      dot.style.background = '#fff';
+      dot.style.borderRadius = '50%';
+      dot.style.position = 'absolute';
+      dot.style.marginTop = '18px';
+      dot.style.marginLeft = '20px';
+      // append after wrapper so it doesn't break alignment
+      wrapper.appendChild(dot);
+    }
+
+    // mark today
+    if (isThisMonth && day === today.getDate()) {
+      // make today's circle darker if not completed
+      if (!(s && s.status === 'completed')) {
+        dayEl.style.background = '#3a3a3a';
+        dayEl.style.color = '#fff';
+        dayEl.style.border = 'none';
+      } else {
+        // if completed and today, keep green but add outline
+        dayEl.style.outline = '2px solid rgba(255,255,255,0.06)';
+      }
+      dayEl.classList.add('today');
+    }
+
+    // click => mark complete quickly (local-first, then POST)
+    dayEl.addEventListener('click', async (ev) => {
+      ev.preventDefault();
+      // toggle completed / unmark
+      const key = `consistency_local_${calendarYear}_${calendarMonth}_${day}`;
+      const currentlyCompleted = (entries[day] && entries[day].status === 'completed');
+      const newStatus = currentlyCompleted ? 'missed' : 'completed';
+
+      // optimistic UI
+      if (newStatus === 'completed') {
+        dayEl.style.background = 'linear-gradient(180deg,#c9ff7f,#4caf50)';
+        dayEl.style.color = '#04200a';
+      } else {
+        dayEl.style.background = 'rgba(255,255,255,0.03)';
+        dayEl.style.color = '#cbd5e1';
+      }
+
+      // send to server
+      try {
+        const resp = await fetch('/consistency/mark', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            date: new Date(calendarYear, calendarMonth, day).toISOString(),
+            status: newStatus,
+            learningPath: pathId || null
+          })
+        });
+        const body = await resp.json();
+        if (!body.ok) {
+          console.warn('mark failed', body);
+        } else {
+          // update local entries map for any refresh
+          entries[day] = { status: newStatus };
+          checkBadges(); // update badges
+        }
+      } catch (err) {
+        console.error('mark error', err);
+      }
+    });
+
+    wrapper.appendChild(dayEl);
+    container.appendChild(wrapper);
+  }
+
+  // after render update badges
+  checkBadges();
+}
+
+
+async function checkBadges(){
+  try {
+    // Count entries for this user across all months (or recent range)
+    const resp = await fetch('/consistency/month?year=' + (new Date()).getFullYear() + '&month=' + (new Date()).getMonth());
+    const data = await resp.json();
+    let completed = 0;
+    if (data && data.entries) {
+      Object.values(data.entries).forEach(e => { if (e.status === 'completed' || e.status === 'proof') completed++; });
+    }
+
+    // Fallback: also count older months if you want - but for simplicity we use current month
+    const badgeArea = document.getElementById("badgeArea");
+    badgeArea.innerHTML = "<h3>🏅 Leadership Badges</h3>";
+
+    if(completed>=3){
+      badgeArea.innerHTML += "<div class='badge'>🥉 Beginner Leader</div>";
+    }
+    if(completed>=7){
+      badgeArea.innerHTML += "<div class='badge'>🥈 Consistency Warrior</div>";
+    }
+    if(completed>=15){
+      badgeArea.innerHTML += "<div class='badge'>🥇 Discipline Master</div>";
+    }
+    if(completed>=30){
+      badgeArea.innerHTML += "<div class='badge'>👑 Astrava Legend</div>";
+    }
+  } catch (err) {
+    console.error('checkBadges error', err);
+  }
+}
+
+checkBadges();
+
+async function generateLearningPath() {
+
+  const topic = document.getElementById('lpTopic').value;
+  const level = document.getElementById('lpLevel').value;
+  const timePerDay = document.getElementById('lpTime').value;
+
+  const res = await fetch("/learning-path/create", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      topic,
+      level,
+      timePerDay,
+      learningStyle
+    })
+  });
+
+  const data = await res.json();
+
+  if (data.path) {
+    document.getElementById('lpResult').innerHTML =
+      DOMPurify.sanitize(marked.parse(data.path.roadmap));
+  }
+}
+
+function closeLearningPath() {
+  const view = document.getElementById('learningPathView');
+  if (view) view.remove();
+  document.getElementById('chatArea').style.display = 'block';
+}
+
+
+// ---------- Leadership front-end helpers ----------
+function openLeadership(){
+  window.location.href = "/leadership";
+}
+
+function closeLeadership(){ document.getElementById('leadershipPanel').style.display = 'none'; }
+
+/* ══════════════════════════════════════
+   ACHIEVEMENTS  (awards + calendar)
+══════════════════════════════════════ */
+let achCalYear  = new Date().getFullYear();
+let achCalMonth = new Date().getMonth();
+
+async function showAchievements() {
+  document.getElementById('achievementsOverlay').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+  await Promise.all([ loadAwards(), renderAchievementsCalendar() ]);
+}
+
+function closeAchievements() {
+  document.getElementById('achievementsOverlay').style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+// ── Load award badges from API ──
+async function loadAwards() {
+  const container = document.getElementById('awardsListContainer');
+  try {
+    const resp = await fetch('/api/achievements');
+    const data = await resp.json();
+    if (!data.ok) throw new Error('API error');
+
+    // update streak counters
+    document.getElementById('achCurrentStreak').textContent = data.stats.currentStreak + (data.stats.currentStreak === 1 ? ' day' : ' days');
+    document.getElementById('achBestStreak').textContent    = data.stats.bestStreak    + (data.stats.bestStreak    === 1 ? ' day' : ' days');
+    document.getElementById('achTotalDays').textContent     = data.stats.totalDays;
+    document.getElementById('achTotalSessions').textContent = data.stats.totalSessions;
+
+    // colour themes per badge (cycle through 3 styles)
+    const themes = ['earned', 'earned-gold', 'earned-blue'];
+
+    container.innerHTML = '';
+    data.badges.forEach((b, idx) => {
+      const pct     = b.target > 0 ? Math.min(100, Math.round(b.current / b.target * 100)) : 0;
+      const theme   = themes[idx % themes.length];
+      const isDone  = b.earned;
+
+      const row = document.createElement('div');
+      row.className = 'award-row';
+      row.innerHTML = `
+        <div class="award-icon-wrap ${isDone ? theme : ''}">
+          <span>${b.icon}</span>
+          ${!isDone ? '<span class="award-yet">Yet to earn</span>' : ''}
+        </div>
+        <div class="award-info">
+          <div class="award-name">${esc(b.name)}</div>
+          <div class="award-desc">${esc(b.desc)}</div>
+          <div class="award-prog-wrap">
+            <div class="award-prog-fill" style="width:${pct}%"></div>
+          </div>
+          <span class="award-pill ${isDone ? 'earned-pill' : ''}">${b.current}/${b.target} ${esc(b.unit)}</span>
+        </div>
+        ${isDone ? '<div class="award-check">✓</div>' : ''}
+      `;
+      container.appendChild(row);
+    });
+
+  } catch (err) {
+    console.error('loadAwards error', err);
+    container.innerHTML = '<div style="padding:16px;color:#ef4444;font-size:13px">Could not load awards. Please try again.</div>';
+  }
+}
+
+// ── Render monthly consistency calendar ──
+async function renderAchievementsCalendar() {
+  const grid    = document.getElementById('achCalGrid');
+  const titleEl = document.getElementById('achCalTitle');
+  if (!grid || !titleEl) return;
+
+  const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  titleEl.textContent = `${MONTHS[achCalMonth]} ${achCalYear}`;
+
+  // show loading state
+  grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:#9ca3af;font-size:13px;padding:16px 0">Loading…</div>';
+
+  // fetch this month's entries
+  let entries = {};
+  try {
+    const resp = await fetch(`/consistency/month?year=${achCalYear}&month=${achCalMonth}`);
+    if (resp.ok) {
+      const data = await resp.json();
+      if (data.ok) entries = data.entries || {};
+    }
+  } catch (err) {
+    console.error('Calendar fetch error', err);
+  }
+
+  grid.innerHTML = ''; // clear loading
+
+  const today       = new Date();
+  const isThisMonth = today.getFullYear() === achCalYear && today.getMonth() === achCalMonth;
+  const firstDay    = new Date(achCalYear, achCalMonth, 1).getDay(); // 0 = Sun
+  const daysInMonth = new Date(achCalYear, achCalMonth + 1, 0).getDate();
+
+  // blank spacers so day 1 lands on correct column
+  for (let i = 0; i < firstDay; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'ach-day empty';
+    grid.appendChild(sp);
+  }
+
+  // day cells
+  for (let d = 1; d <= daysInMonth; d++) {
+    const entry       = entries[d];
+    const isCompleted = !!(entry && (entry.status === 'completed' || entry.status === 'proof'));
+    const isToday     = isThisMonth && d === today.getDate();
+    const isFuture    = isThisMonth && d > today.getDate();
+
+    const cell = document.createElement('div');
+    cell.textContent = d;
+    let cls = 'ach-day';
+    if (isCompleted) cls += ' completed';
+    if (isToday)     cls += ' today-day';
+    cell.className = cls;
+    cell.title = isFuture ? '' : (isCompleted ? 'Click to unmark' : 'Click to mark complete');
+
+    if (!isFuture) {
+      cell.addEventListener('click', async () => {
+        const nowDone = cell.classList.contains('completed');
+        // optimistic toggle
+        if (nowDone) {
+          cell.classList.remove('completed');
+          cell.title = 'Click to mark complete';
+        } else {
+          cell.classList.add('completed');
+          cell.title = 'Click to unmark';
+        }
+        try {
+          const r = await fetch('/consistency/mark', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              date:   new Date(achCalYear, achCalMonth, d).toISOString(),
+              status: nowDone ? 'missed' : 'completed'
+            })
+          });
+          const body = await r.json();
+          if (body.ok) {
+            loadAwards().catch(() => {});
+          } else {
+            await renderAchievementsCalendar(); // revert on server error
+          }
+        } catch (e) {
+          console.error('mark error', e);
+          await renderAchievementsCalendar();
+        }
+      });
+    }
+
+    grid.appendChild(cell);
+  }
+
+  // refresh stat boxes
+  try {
+    const sr = await fetch('/consistency/stats');
+    if (sr.ok) {
+      const sd = await sr.json();
+      if (sd.ok) {
+        const cs = document.getElementById('achCurrentStreak');
+        const bs = document.getElementById('achBestStreak');
+        const td = document.getElementById('achTotalDays');
+        const ts = document.getElementById('achTotalSessions');
+        if (cs) cs.textContent = (sd.currentStreak || 0) + (sd.currentStreak === 1 ? ' day' : ' days');
+        if (bs) bs.textContent = (sd.bestStreak    || 0) + (sd.bestStreak    === 1 ? ' day' : ' days');
+        if (td) td.textContent = sd.totalDays    || 0;
+        if (ts) ts.textContent = sd.totalSessions || 0;
+      }
+    }
+  } catch {}
+}
+
+// ── Calendar navigation ──
+function achCalNavigate(dir) {
+  achCalMonth += dir;
+  if (achCalMonth > 11) { achCalMonth = 0;  achCalYear++; }
+  if (achCalMonth < 0 ) { achCalMonth = 11; achCalYear--; }
+  renderAchievementsCalendar();
+}
+
+// STREAK PANEL FUNCTIONS
+function toggleStreakPanel(){
+  const panel = document.getElementById('streakPanel');
+  panel.classList.toggle('open');
+  panel.setAttribute('aria-hidden', !panel.classList.contains('open'));
+  if (panel.classList.contains('open')) refreshStreakPanel();
+}
+
+async function refreshStreakPanel(){
+  try {
+    const resp = await fetch('/api/streaks');
+    if (!resp.ok) { document.getElementById('streakContent').innerText = 'Unable to load streaks'; return; }
+    const data = await resp.json();
+    const c = document.getElementById('streakContent');
+    let html = `<div class="streak-sub">This week: ${data.currentWeekStart ? new Date(data.currentWeekStart).toLocaleDateString() : ''}</div>`;
+    html += '<div class="streak-week" style="margin-top:8px">';
+    (data.currentWeek.days || []).forEach(d => {
+      html += `<div class="day ${d.met ? 'met' : ''} ${(new Date(d.date)).toDateString() === (new Date()).toDateString() ? 'today' : ''}">${new Date(d.date).toLocaleDateString(undefined,{weekday:'short'}).slice(0,1)}</div>`;
+    });
+    html += '</div>';
+    html += `<div style="margin-top:8px;font-size:13px;color:#9aa6b2">Days done this week: <strong>${data.currentWeek.daysCompleted}</strong> • Weekly target: <strong>${data.currentWeek.weeklyTargetDays}</strong></div>`;
+    html += `<div style="margin-top:8px">Current streak: <strong>${data.rollingWeeks || 0}</strong> weeks</div>`;
+    c.innerHTML = html;
+  } catch (err) {
+    console.error('refreshStreakPanel error', err);
+    document.getElementById('streakContent').innerText = 'Error loading streaks';
+  }
+}
+
+async function loadLeaderboard(){
+  try {
+    const res = await fetch('/leadership/leaderboard');
+    const data = await res.json();
+    const list = document.getElementById('leaderList');
+    list.innerHTML = '';
+    (data.board || []).forEach((p, idx) => {
+      const el = document.createElement('div');
+      el.style.padding='8px';
+      el.style.borderBottom='1px solid rgba(255,255,255,0.04)';
+      el.innerHTML = `<div style='display:flex;justify-content:space-between;align-items:center'>
+        <div><strong>${idx+1}. ${esc(p.name || p.email)}</strong><div style='font-size:12px;color:#aaa'>Wins: ${p.wins} • Score: ${p.score}</div></div>
+      </div>`;
+      list.appendChild(el);
+    });
+  } catch (err) {
+    console.error('Load leaderboard failed', err);
+  }
+}
+
+async function inviteCompetitor(){
+  const email = document.getElementById('inviteEmail').value.trim();
+  if(!email) return alert('Enter an email');
+  const topic = prompt('Topic for competition (optional)') || '';
+  try {
+    const resp = await fetch('/leadership/invite', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ email, topic })
+    });
+    const body = await resp.json();
+    if (body.competition) {
+      alert('Invite sent! The invitee will receive an email.');
+      document.getElementById('inviteEmail').value = '';
+      loadLeaderboard().catch(()=>{});
+    } else {
+      console.warn('Invite failed', body);
+      alert('Invite failed');
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Invite failed. Check server logs.');
+  }
+}
+
+// Auto-check URL for compId to accept (invited user clicks email link)
+(async function checkAcceptFromUrl(){
+  const params = new URLSearchParams(window.location.search);
+  const compId = params.get('compId');
+  if (compId) {
+    const accept = confirm('You were invited to a Leadership duel. Accept?');
+    if (accept) {
+      try {
+        const resp = await fetch('/leadership/accept', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ compId }) });
+        if (resp.ok) {
+          alert('Accepted! If both accepted the duel will start.');
+          // optionally redirect to a competition page
+        } else {
+          const b = await resp.json();
+          alert('Accept failed: ' + (b.error || resp.statusText));
+        }
+      } catch (err) {
+        console.error('Accept error', err);
+        alert('Accept failed');
+      }
+    }
+  }
+})();
+
+
+
+  </script>
+
+<!-- ═══════════════════════════════
+     SENTINEL TOGGLE BUTTON
+═══════════════════════════════ -->
+<button id="sentinelToggleBtn" onclick="toggleSentinel()" title="SENTINEL Focus AI">🧠</button>
+
+<!-- ═══════════════════════════════
+     SENTINEL PANEL
+═══════════════════════════════ -->
+<div id="sentinelPanel">
+  <div class="sentinel-header">
+    <span class="sentinel-title">🧠 SENTINEL AI</span>
+    <button onclick="stopSentinel()" style="background:none;border:none;color:#64748b;cursor:pointer;font-size:18px;line-height:1">✕</button>
+  </div>
+
+  <div class="sentinel-cam-wrap">
+    <video id="sentinelVideo" autoplay muted playsinline></video>
+    <canvas id="sentinelCanvas"></canvas>
+  </div>
+
+  <div class="emotion-state" id="emotionStateBox">
+    <div class="emotion-emoji" id="emotionEmoji">👁️</div>
+    <div>
+      <div class="emotion-label">Detected state</div>
+      <div class="emotion-name" id="emotionName">Starting camera...</div>
+      <div class="sentinel-bar"><div class="sentinel-bar-fill" id="emotionBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <button class="sentinel-adapt-btn" id="sentinelAdaptBtn" onclick="triggerAdaptation()" disabled>
+    ✨ Adapt Content to My State
+  </button>
+
+  <div style="margin-bottom:6px;color:#64748b;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">Ambient Focus Sounds</div>
+  <div class="sentinel-sounds">
+    <button class="sound-btn" onclick="toggleSound('rain')" id="sound-rain">🌧️ Rain</button>
+    <button class="sound-btn" onclick="toggleSound('cafe')" id="sound-cafe">☕ Café</button>
+    <button class="sound-btn" onclick="toggleSound('ocean')" id="sound-ocean">🌊 Ocean</button>
+    <button class="sound-btn" onclick="toggleSound('lofi')" id="sound-lofi">🎵 Lo-fi</button>
+    <button class="sound-btn" onclick="toggleSound('white')" id="sound-white">🤫 White</button>
+  </div>
+
+  <div class="sentinel-status" id="sentinelStatus">Camera off — click Start below</div>
+  <button onclick="startSentinel()" id="sentinelStartBtn"
+    style="width:100%;padding:8px;border-radius:8px;border:1px solid rgba(99,102,241,0.4);background:transparent;color:#818cf8;cursor:pointer;font-size:13px;margin-top:4px">
+    ▶ Start Detection
+  </button>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   SENTINEL — Real-Time Emotion Adaptive AI
+════════════════════════════════════════════ */
+
+const SENTINEL = {
+  running: false,
+  modelsLoaded: false,
+  stream: null,
+  detectionLoop: null,
+  currentEmotion: 'neutral',
+  emotionHistory: [],
+  confidence: 0,
+  lastAdaptedContent: '',
+  adaptCooldown: false,
+
+  emotionMap: {
+    happy:     { emoji: '😊', label: 'Flow State',    color: '#22c55e' },
+    sad:       { emoji: '😔', label: 'Low Energy',    color: '#60a5fa' },
+    angry:     { emoji: '😤', label: 'Frustrated',    color: '#ef4444' },
+    fearful:   { emoji: '😰', label: 'Anxious',       color: '#f59e0b' },
+    disgusted: { emoji: '😑', label: 'Bored',         color: '#94a3b8' },
+    surprised: { emoji: '😲', label: 'Curious',       color: '#c084fc' },
+    confused:  { emoji: '😕', label: 'Confused',      color: '#fb923c' },
+    neutral:   { emoji: '😐', label: 'Neutral',       color: '#64748b' }
+  }
+};
+
+// ── Toggle Panel ──
+function toggleSentinel() {
+  const panel = document.getElementById('sentinelPanel');
+  panel.classList.toggle('active');
+}
+
+// ── Load face-api models (from CDN weights) ──
+async function loadSentinelModels() {
+  const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model';
+  try {
+    document.getElementById('sentinelStatus').textContent = 'Loading AI models...';
+    await Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+      faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL)
+    ]);
+    SENTINEL.modelsLoaded = true;
+    document.getElementById('sentinelStatus').textContent = 'Models ready ✓';
+    return true;
+  } catch (err) {
+    // Fallback to alternate CDN
+    try {
+      const ALT_URL = 'https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights';
+      await Promise.all([
+        faceapi.nets.tinyFaceDetector.loadFromUri(ALT_URL),
+        faceapi.nets.faceExpressionNet.loadFromUri(ALT_URL)
+      ]);
+      SENTINEL.modelsLoaded = true;
+      document.getElementById('sentinelStatus').textContent = 'Models ready ✓';
+      return true;
+    } catch (e) {
+      document.getElementById('sentinelStatus').textContent = 'Model load failed — check console';
+      console.error('face-api model load error', e);
+      return false;
+    }
+  }
+}
+
+// ── Start SENTINEL ──
+async function startSentinel() {
+  if (SENTINEL.running) return;
+
+  document.getElementById('sentinelStartBtn').disabled = true;
+  document.getElementById('sentinelStatus').textContent = 'Requesting camera...';
+
+  // Load models if not yet loaded
+  if (!SENTINEL.modelsLoaded) {
+    const ok = await loadSentinelModels();
+    if (!ok) {
+      document.getElementById('sentinelStartBtn').disabled = false;
+      return;
+    }
+  }
+
+  // Get webcam
+  try {
+    SENTINEL.stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: 320, height: 240, facingMode: 'user' },
+      audio: false
+    });
+  } catch (err) {
+    document.getElementById('sentinelStatus').textContent = '❌ Camera access denied';
+    document.getElementById('sentinelStartBtn').disabled = false;
+    console.error('Camera error', err);
+    return;
+  }
+
+  const video = document.getElementById('sentinelVideo');
+  const canvas = document.getElementById('sentinelCanvas');
+  video.srcObject = SENTINEL.stream;
+  await new Promise(r => video.onloadedmetadata = r);
+  await video.play();
+
+  // Match canvas to video
+  canvas.width  = video.videoWidth;
+  canvas.height = video.videoHeight;
+
+  SENTINEL.running = true;
+  document.getElementById('sentinelStartBtn').textContent = '⏹ Running...';
+  document.getElementById('sentinelStatus').textContent   = 'Scanning face... 👁️';
+  document.getElementById('sentinelAdaptBtn').disabled = false;
+
+  // Detection loop every 2.5 seconds
+  SENTINEL.detectionLoop = setInterval(() => runDetection(video, canvas), 2500);
+  runDetection(video, canvas); // immediate first run
+}
+
+// ── Core Detection ──
+async function runDetection(video, canvas) {
+  if (!SENTINEL.running || video.paused || video.ended) return;
+
+  try {
+    const result = await faceapi
+      .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ scoreThreshold: 0.25 }))
+      .withFaceExpressions();
+
+    if (!result) {
+      document.getElementById('sentinelStatus').textContent = 'No face detected — move closer 👀';
+      return;
+    }
+
+    const expressions = result.expressions;
+    let dominant = 'neutral';
+    let maxScore = 0;
+
+    for (const [key, score] of Object.entries(expressions)) {
+      if (score > maxScore) {
+        maxScore = score;
+        dominant = key;
+      }
+    }
+
+    // ── BOREDOM DETECTION: neutral face for too long = bored/distracted ──
+    // If neutral is dominant but disgusted or sad also present at low level → bored
+    if (dominant === 'neutral' && (expressions.disgusted > 0.05 || expressions.sad > 0.05)) {
+      dominant = 'disgusted'; // map to "bored" state
+      maxScore = Math.max(expressions.disgusted, expressions.sad) + expressions.neutral * 0.5;
+    }
+
+    // ── CONFUSION DETECTION: fearful + neutral mix ──
+    if (expressions.fearful > 0.15 && expressions.neutral > 0.25) {
+      dominant = 'confused';
+      maxScore = (expressions.fearful + expressions.neutral) / 2;
+    }
+
+    SENTINEL.confidence = maxScore;
+    const prev = SENTINEL.currentEmotion;
+    SENTINEL.currentEmotion = dominant;
+
+    const now = Date.now();
+    SENTINEL.emotionHistory.push({ emotion: dominant, ts: now });
+    if (SENTINEL.emotionHistory.length > 30) SENTINEL.emotionHistory.shift();
+
+    // Update UI
+    updateEmotionUI(dominant, maxScore);
+
+    // Draw detection box on canvas
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const box = result.detection.box;
+    const em = SENTINEL.emotionMap[dominant] || SENTINEL.emotionMap.neutral;
+    ctx.strokeStyle = em.color;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(box.x, box.y, box.width, box.height);
+    ctx.fillStyle = em.color;
+    ctx.font = '18px sans-serif';
+    ctx.fillText(em.emoji, box.x + 2, box.y > 22 ? box.y - 6 : box.y + 22);
+
+    if (SENTINEL.adaptCooldown || clientMessages.length < 1) return;
+
+    const botMsg = clientMessages.filter(m => m.role === 'assistant').slice(-1)[0];
+    if (!botMsg) return;
+
+    // ── TRIGGER 1: Emotion just CHANGED to a negative state ──
+    const negativeEmotions = ['confused', 'sad', 'angry', 'fearful', 'disgusted'];
+    if (prev !== dominant && negativeEmotions.includes(dominant)) {
+      autoTriggerAdaptation(dominant, botMsg.content);
+      return;
+    }
+
+    // ── TRIGGER 2: SUSTAINED negative emotion (3+ consecutive samples = ~7.5 seconds) ──
+    if (SENTINEL.emotionHistory.length >= 3) {
+      const last3 = SENTINEL.emotionHistory.slice(-3).map(h => h.emotion);
+      const allSame = last3.every(e => e === dominant);
+      if (allSame && negativeEmotions.includes(dominant) && !SENTINEL.adaptCooldown) {
+        autoTriggerAdaptation(dominant, botMsg.content);
+        return;
+      }
+    }
+
+    // ── TRIGGER 3: PROLONGED NEUTRAL = distracted (neutral for 10+ consecutive samples = ~25s) ──
+    if (SENTINEL.emotionHistory.length >= 10) {
+      const last10 = SENTINEL.emotionHistory.slice(-10).map(h => h.emotion);
+      const allNeutral = last10.every(e => e === 'neutral' || e === 'disgusted');
+      if (allNeutral && !SENTINEL.adaptCooldown) {
+        // Long neutral = zoning out = treat as distracted
+        autoTriggerAdaptation('disgusted', botMsg.content);
+        return;
+      }
+    }
+
+    // Log to server
+    fetch('/sentinel/log', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ emotion: dominant, timestamp: now })
+    }).catch(() => {});
+
+  } catch (err) {
+    console.warn('Detection frame error', err);
+  }
+}
+
+// ── Update Emotion UI ──
+function updateEmotionUI(emotion, confidence) {
+  const em = SENTINEL.emotionMap[emotion] || SENTINEL.emotionMap.neutral;
+  document.getElementById('emotionEmoji').textContent = em.emoji;
+  document.getElementById('emotionName').textContent  = em.label;
+  document.getElementById('emotionBar').style.width   = Math.round(confidence * 100) + '%';
+  document.getElementById('sentinelStatus').textContent =
+    `Confidence: ${Math.round(confidence * 100)}% • ${SENTINEL.emotionHistory.length} samples`;
+
+  // pulse the emoji on change
+  const emojiEl = document.getElementById('emotionEmoji');
+  emojiEl.style.transform = 'scale(1.4)';
+  setTimeout(() => emojiEl.style.transform = 'scale(1)', 300);
+}
+
+// ── Manual Adapt Button ──
+async function triggerAdaptation() {
+  const lastBot = clientMessages.filter(m => m.role === 'assistant').slice(-1)[0];
+  const lastUser = clientMessages.filter(m => m.role === 'user').slice(-1)[0];
+  const content = lastBot?.content || lastUser?.content || '';
+  const topic = lastUser?.content || 'current lesson';
+  await callSentinelAdapt(SENTINEL.currentEmotion, content, topic, false);
+}
+
+// ── Auto Adapt (silent trigger) ──
+async function autoTriggerAdaptation(emotion, content) {
+  if (SENTINEL.adaptCooldown) return;
+  const lastUser = clientMessages.filter(m => m.role === 'user').slice(-1)[0];
+  await callSentinelAdapt(emotion, content, lastUser?.content || 'current topic', true);
+}
+
+// ── Core Adapt Call ──
+async function callSentinelAdapt(emotion, content, topic, isAuto) {
+  if (!content) return;
+  SENTINEL.adaptCooldown = true;
+  setTimeout(() => SENTINEL.adaptCooldown = false, 15000); // 15s cooldown
+
+  const btn = document.getElementById('sentinelAdaptBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Adapting...';
+
+  try {
+    const resp = await fetch('/sentinel/adapt', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        emotion,
+        topic,
+        currentContent: content.slice(0, 1500),
+        lastMessages: clientMessages.slice(-4)
+      })
+    });
+
+    const data = await resp.json();
+    if (!data.ok || !data.adapted) throw new Error('Adaptation failed');
+
+    SENTINEL.lastAdaptedContent = data.adapted;
+
+    // Inject adapted message into chat
+    const em = SENTINEL.emotionMap[emotion] || SENTINEL.emotionMap.neutral;
+    const badge = `<span class="sentinel-adapted-badge">🧠 SENTINEL adapted for ${em.emoji} ${em.label}</span>`;
+    const adaptedHtml = badge + formatAIResponse(data.adapted);
+
+    addMessage('assistant', adaptedHtml);
+    clientMessages.push({ role: 'assistant', content: `[SENTINEL adapted — ${emotion}]\n${data.adapted}` });
+    autoSaveSession().catch(() => {});
+
+    if (isAuto) {
+      document.getElementById('sentinelStatus').textContent =
+        `Auto-adapted for ${em.label} ${em.emoji}`;
+    }
+
+  } catch (err) {
+    console.error('Adapt error', err);
+    document.getElementById('sentinelStatus').textContent = 'Adapt failed — try again';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '✨ Adapt Content to My State';
+  }
+}
+
+// ── Stop SENTINEL ──
+function stopSentinel() {
+  SENTINEL.running = false;
+  if (SENTINEL.detectionLoop) clearInterval(SENTINEL.detectionLoop);
+  if (SENTINEL.stream) {
+    SENTINEL.stream.getTracks().forEach(t => t.stop());
+    SENTINEL.stream = null;
+  }
+  const video = document.getElementById('sentinelVideo');
+  video.srcObject = null;
+  const canvas = document.getElementById('sentinelCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  document.getElementById('sentinelPanel').classList.remove('active');
+  document.getElementById('sentinelStartBtn').disabled = false;
+  document.getElementById('sentinelStartBtn').textContent = '▶ Start Detection';
+  document.getElementById('sentinelAdaptBtn').disabled = true;
+  document.getElementById('emotionName').textContent = 'Stopped';
+  document.getElementById('sentinelStatus').textContent = 'Camera off';
+  stopAllSounds();
+}
+
+/* ═══════════════════════════════
+   AMBIENT SOUND SYSTEM
+═══════════════════════════════ */
+const SOUNDS = {
+  rain:  { url: 'https://assets.mixkit.co/active_storage/sfx/2515/2515.wav',  ctx: null, source: null, gain: null },
+  cafe:  { url: 'https://assets.mixkit.co/active_storage/sfx/2517/2517.wav',  ctx: null, source: null, gain: null },
+  ocean: { url: 'https://assets.mixkit.co/active_storage/sfx/2523/2523.wav',  ctx: null, source: null, gain: null },
+  lofi:  { url: 'https://assets.mixkit.co/active_storage/sfx/2514/2514.wav',  ctx: null, source: null, gain: null },
+  white: { url: null, ctx: null, source: null, gain: null, isWhiteNoise: true }
+};
+
+let activeSound = null;
+let audioCtx = null;
+
+function toggleSound(type) {
+  // Stop current sound
+  if (activeSound === type) {
+    stopAllSounds();
+    return;
+  }
+  stopAllSounds();
+  activeSound = type;
+
+  document.querySelectorAll('.sound-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`sound-${type}`)?.classList.add('active');
+
+  if (type === 'white') {
+    playWhiteNoise();
+  } else {
+    playAmbientAudio(SOUNDS[type].url);
+  }
+}
+
+function playWhiteNoise() {
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const bufferSize = 2 * audioCtx.sampleRate;
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+    const source = audioCtx.createBufferSource();
+    source.buffer = noiseBuffer;
+    source.loop = true;
+    const gainNode = audioCtx.createGain();
+    gainNode.gain.value = 0.08;
+    source.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    source.start();
+    SOUNDS.white.source = source;
+    SOUNDS.white.gain = gainNode;
+    document.getElementById('sentinelStatus').textContent = '🤫 White noise playing';
+  } catch (err) {
+    console.warn('White noise error', err);
+  }
+}
+
+function playAmbientAudio(url) {
+  if (!url) return;
+  try {
+    const audio = new Audio(url);
+    audio.loop = true;
+    audio.volume = 0.25;
+    audio.play().catch(err => {
+      // Audio autoplay blocked — common in browsers
+      document.getElementById('sentinelStatus').textContent = '🔇 Click anywhere first to enable sound';
+      document.addEventListener('click', () => audio.play().catch(()=>{}), { once: true });
+    });
+    SOUNDS[activeSound]._audioEl = audio;
+    document.getElementById('sentinelStatus').textContent = '🎵 Sound playing';
+  } catch (err) {
+    console.warn('Audio error', err);
+  }
+}
+
+function stopAllSounds() {
+  Object.keys(SOUNDS).forEach(key => {
+    const s = SOUNDS[key];
+    if (s.source) { try { s.source.stop(); } catch(e){} s.source = null; }
+    if (s._audioEl) { s._audioEl.pause(); s._audioEl = null; }
+  });
+  if (audioCtx) { audioCtx.close().catch(()=>{}); audioCtx = null; }
+  activeSound = null;
+  document.querySelectorAll('.sound-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sentinelStatus').textContent = 'Sound stopped';
+}
+</script>
+
+  <!-- ══════════════════════════════════════
+       FILE UPLOAD MODAL
+══════════════════════════════════════ -->
+<div id="uploadModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(4px)">
+  <div style="background:#0d1117;border:1px solid rgba(255,255,255,0.1);border-radius:20px;width:680px;max-width:95vw;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.6)">
+    
+    <!-- Modal header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:20px 24px;border-bottom:1px solid rgba(255,255,255,0.06)">
+      <div style="font-size:16px;font-weight:700;color:#fff">Upload a file or paste a link</div>
+      <button onclick="closeUploadModal()" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:22px;line-height:1;padding:4px">✕</button>
+    </div>
+
+    <!-- Two-panel body -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;min-height:180px">
+      
+      <!-- LEFT: Drop zone -->
+      <div id="dropZone"
+        style="padding:32px 24px;border-right:1px solid rgba(255,255,255,0.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;transition:background .2s"
+        ondragover="event.preventDefault();this.style.background='rgba(99,102,241,0.08)'"
+        ondragleave="this.style.background=''"
+        ondrop="handleDrop(event)"
+        onclick="document.getElementById('modalFileInput').click()">
+        <div style="width:52px;height:52px;border:2px dashed rgba(255,255,255,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px">📄</div>
+        <div style="text-align:center">
+          <div style="color:#e2e8f0;font-size:14px;margin-bottom:6px">Drop a file or</div>
+          <button style="background:rgba(255,255,255,0.06);border:1.5px solid rgba(255,255,255,0.15);color:#fff;padding:8px 18px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px">
+            <i class="fa-solid fa-upload" style="font-size:13px"></i> upload
+          </button>
+        </div>
+        <div style="font-size:11px;color:#6b7280;text-align:center">PDF, PNG, JPG, DOCX supported</div>
+        <input type="file" id="modalFileInput" style="display:none" accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.docx" onchange="handleModalUpload(this)">
+      </div>
+
+      <!-- RIGHT: Paste / type -->
+      <div style="padding:32px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px">
+        <div style="text-align:center;color:#9ca3af;font-size:14px;margin-bottom:4px">Ask to start a chat</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <kbd style="background:#1e2330;border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:5px 10px;font-size:13px;font-weight:700;color:#e2e8f0">CTRL</kbd>
+          <kbd style="background:#1e2330;border:1px solid rgba(255,255,255,0.15);border-radius:6px;padding:5px 10px;font-size:13px;font-weight:700;color:#e2e8f0">V</kbd>
+          <span style="color:#9ca3af;font-size:13px">to paste text or links</span>
+        </div>
+        <textarea id="pasteInput" placeholder="Or type / paste content here…" style="width:100%;min-height:80px;background:rgba(255,255,255,0.04);border:1.5px solid rgba(255,255,255,0.1);border-radius:10px;color:#fff;padding:10px 12px;font-size:13px;resize:none;outline:none;font-family:inherit" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();submitPasteContent()}"></textarea>
+        <button onclick="submitPasteContent()" style="width:100%;padding:10px;background:linear-gradient(90deg,#6366f1,#8b5cf6);border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:14px">Start Chat →</button>
+      </div>
+    </div>
+
+    <!-- Recent uploads -->
+    <div id="recentUploadsArea" style="padding:14px 24px;border-top:1px solid rgba(255,255,255,0.06);display:none">
+      <div style="font-size:11px;color:#6b7280;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">Recent</div>
+      <div id="recentUploadsList" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     DOCUMENT INFO BANNER (shows after upload)
+══════════════════════════════════════ -->
+<div id="docBanner" style="display:none;position:fixed;top:0;left:250px;right:0;z-index:100;background:linear-gradient(135deg,#0f172a,#1e1b4b);border-bottom:1px solid rgba(99,102,241,0.3);padding:10px 20px;align-items:center;gap:12px">
+  <div style="width:32px;height:32px;background:rgba(99,102,241,0.2);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0" id="docBannerIcon">📄</div>
+  <div style="flex:1;min-width:0">
+    <div id="docBannerName" style="font-size:13px;font-weight:600;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">document.pdf</div>
+    <div id="docBannerMeta" style="font-size:11px;color:#8b5cf6">Ready to answer questions</div>
+  </div>
+  <button onclick="clearDocument()" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#9ca3af;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px">✕ Clear</button>
+</div>
+
+</body>
+</html>

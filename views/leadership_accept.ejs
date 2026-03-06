@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Accept Leadership Invite</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>body{font-family:system-ui;background:#081017;color:#fff;padding:20px} .card{background:#071018;padding:16px;border-radius:10px}</style>
+</head>
+<body>
+  <div class="card">
+    <h2>Invite to compete</h2>
+    <p><strong>Title:</strong> <%= comp.title %></p>
+    <p><strong>Topic:</strong> <%= comp.settings?.topic || 'General' %></p>
+    <p><strong>Inviter ID:</strong> <%= comp.inviter %></p>
+    <div>
+      <button id="acceptBtn">Accept</button>
+      <a href="/" style="margin-left:12px;color:#8fd">Back</a>
+    </div>
+    <div id="msg" style="margin-top:12px"></div>
+  </div>
+<script>
+document.getElementById('acceptBtn').addEventListener('click', async ()=>{
+  try {
+    const resp = await fetch('/leadership/accept', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ compId: '<%= comp._id %>' })
+    });
+    if (resp.ok) {
+      document.getElementById('msg').innerText = 'Accepted! If the inviter accepted as well the competition will start.';
+      // open the competition page in a new tab
+      setTimeout(()=>{ window.open('/leadership/comp/<%= comp._id %>', '_blank'); }, 800);
+    } else {
+      const b = await resp.json().catch(()=>({error:'unknown'}));
+      document.getElementById('msg').innerText = 'Accept failed: ' + (b.error || 'unknown');
+    }
+  } catch (err) {
+    console.error(err);
+    document.getElementById('msg').innerText = 'Accept failed';
+  }
+});
+</script>
+</body>
+</html>

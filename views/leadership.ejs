@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Astrava Leadership (Weekly)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body{font-family:system-ui,Arial;background:#0b0f12;color:#fff;padding:20px}
+    .container{max-width:900px;margin:0 auto}
+    .card{background:rgba(255,255,255,0.03);padding:16px;border-radius:10px;margin-bottom:12px}
+    input,button,textarea{font-size:14px;padding:10px;border-radius:8px}
+    .row{display:flex;gap:8px}
+    .leader { display:flex; justify-content:space-between; padding:8px 12px; border-radius:8px; margin-bottom:6px; background:rgba(255,255,255,0.02) }
+    a.small { color:#4fd1c5; text-decoration:none; font-weight:600 }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Leadership — Weekly</h1>
+    <p>Only weekly leaderboard is shown. Invite a friend to compete — the invite link opens a new page.</p>
+
+    <div class="card" id="leaderboardCard">
+      <h3>Weekly Leaders</h3>
+      <div id="leaderList">Loading...</div>
+      <div style="font-size:12px;color:#9aa6b2;margin-top:8px">Leaderboard computed from competitions finished in the last 7 days.</div>
+    </div>
+
+    <div class="card">
+      <h3>Invite & Create Competition</h3>
+      <div style="margin-bottom:8px">
+        <input id="inviteEmail" placeholder="Friend's email" style="width:60%" />
+      <br></br>
+        <input style="margin-left:-2px;" id="inviteTopic" placeholder="Topic (optional)" style="width:35%; margin-left:6px" />
+    <br></br>
+      </div>
+      <div style="margin-bottom:8px">
+        <input id="inviteTitle" placeholder="Title (optional)" style="width:100%" />
+      </div>
+      <div style="margin-bottom:8px">
+        Duration (minutes): <input id="inviteDuration" type="number" value="30" style="width:120px;margin-left:6px" />
+      </div>
+      <div class="row">
+        <button id="sendInviteBtn">Send Invite & Create</button>
+        <button id="openCompBtn">Open My Competitions</button>
+        <a class="small" href="/" style="margin-left:auto">Back to app</a>
+      </div>
+      <div id="inviteMsg" style="margin-top:8px;color:#aee"></div>
+    </div>
+
+    <div class="card">
+      <h3>Your Recent Competitions</h3>
+      <div id="recentComps">Loading...</div>
+    </div>
+
+  </div>
+
+<script>
+async function loadLeaderboard(){
+  try {
+    const res = await fetch('/leadership/leaderboard');
+    const data = await res.json();
+    const list = document.getElementById('leaderList');
+    list.innerHTML = '';
+    if(!data.board || data.board.length===0) { list.innerHTML = '<div style="color:#9aa6b2">No results this week yet.</div>'; return; }
+    data.board.forEach((p, idx) => {
+      const el = document.createElement('div');
+      el.className = 'leader';
+      el.innerHTML = `<div>
+<strong>${idx+1}. ${p.name || p.email}</strong>
+<div style="font-size:12px;color:#9aa6b2">
+Wins: ${p.wins} • Score: ${p.score}
+</div>
+</div>`;
+      list.appendChild(el);
+    });
+  } catch (err) {
+    console.error(err);
+    document.getElementById('leaderList').innerText = 'Failed to load';
+  }
+}
+
+async function loadRecentComps(){
+  try {
+    const res = await fetch('/competitions/recent'); // will be prepared below (or call /sessions endpoint if you prefer)
+    if (!res.ok) throw new Error('no');
+    const data = await res.json();
+    const box = document.getElementById('recentComps');
+    box.innerHTML = '';
+    (data.competitions || []).forEach(c => {
+      const div = document.createElement('div');
+      div.style.padding='8px';
+      div.style.borderBottom='1px solid rgba(255,255,255,0.03)';
+      div.innerHTML = `<strong>${c.title}</strong><div style="font-size:12px;color:#9aa6b2">${new Date(c.createdAt).toLocaleString()}</div>
+        <div style="margin-top:6px"><a target="_blank" href="/leadership/comp/${c._id}" class="small">Open →</a></div>`;
+      box.appendChild(div);
+    });
+  } catch (err) {
+    document.getElementById('recentComps').innerText = 'Failed to load recent competitions';
+  }
+}
+
+document.getElementById('sendInviteBtn').addEventListener('click', async ()=>{
+  const email = document.getElementById('inviteEmail').value.trim();
+  const topic = document.getElementById('inviteTopic').value.trim();
+  const title = document.getElementById('inviteTitle').value.trim();
+  const durationMinutes = Number(document.getElementById('inviteDuration').value || 30);
+  if(!email) return alert('Enter email');
+  try {
+    const resp = await fetch('/leadership/invite', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ email, topic, title, durationMinutes })
+    });
+    const body = await resp.json();
+    if (body.competition) {
+      document.getElementById('inviteMsg').innerText = 'Invite sent — the invite link will open in a new page for the invitee.';
+      loadLeaderboard();
+      loadRecentComps();
+    } else {
+      document.getElementById('inviteMsg').innerText = 'Invite failed. Check server logs.';
+    }
+  } catch (err) {
+    console.error(err);
+    document.getElementById('inviteMsg').innerText = 'Invite failed';
+  }
+});
+
+document.getElementById('openCompBtn').addEventListener('click', ()=> {
+  window.open('/leadership', '_blank'); // this page is already open — optionally navigate to /mycompetitions
+});
+
+// initial
+loadLeaderboard();
+loadRecentComps();
+</script>
+</body>
+</html>

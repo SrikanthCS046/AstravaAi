@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Learning Path — Astrava AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f2f5;color:#1a1a2e;min-height:100vh}
+    
+    /* top bar */
+    .topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;background:#fff;border-bottom:1px solid #e5e7eb;position:sticky;top:0;z-index:10}
+    .topbar a{display:flex;align-items:center;gap:8px;color:#555;text-decoration:none;font-size:14px}
+    .topbar a:hover{color:#111}
+    .topbar-right{display:flex;align-items:center;gap:14px}
+    .counter{font-size:13px;color:#555}
+    .badge-upgrade{background:#f59e0b;color:#fff;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:600;text-decoration:none}
+
+    /* main */
+    .main{max-width:720px;margin:0 auto;padding:48px 20px 80px}
+    h1{font-size:2.2rem;font-weight:800;text-align:center;margin-bottom:8px;color:#111}
+    .sub{text-align:center;color:#6b7280;margin-bottom:40px;font-size:1rem}
+
+    /* form card */
+    .card{background:#fff;border-radius:16px;padding:28px;box-shadow:0 2px 12px rgba(0,0,0,.06);margin-bottom:24px}
+    label.field-label{display:block;font-size:14px;font-weight:600;color:#374151;margin-bottom:8px}
+    input[type=text]{width:100%;padding:14px 16px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:15px;outline:none;transition:border .2s}
+    input[type=text]:focus{border-color:#6366f1}
+
+    /* format grid */
+    .format-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0 0}
+    .fmt-card{padding:22px 14px;border:1.5px solid #e5e7eb;border-radius:12px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;user-select:none}
+    .fmt-card:hover{border-color:#6366f1;background:#fafafa}
+    .fmt-card.selected{border-color:#111;background:#fff}
+    .fmt-card.selected .fmt-label{font-weight:700;color:#111}
+    .fmt-icon{font-size:1.5rem;color:#9ca3af;margin-bottom:8px}
+    .fmt-card.selected .fmt-icon{color:#111}
+    .fmt-label{font-size:14px;color:#6b7280}
+
+    /* checkbox */
+    .check-row{display:flex;align-items:center;gap:10px;padding:14px 16px;border:1.5px solid #e5e7eb;border-radius:10px;margin-top:16px;cursor:pointer;font-size:14px;color:#374151}
+    .check-row input{accent-color:#6366f1;width:16px;height:16px;cursor:pointer}
+
+    /* extra questions box */
+    #extraBox{display:none;margin-top:12px}
+    #extraBox textarea{width:100%;border:1.5px solid #e5e7eb;border-radius:10px;padding:12px;font-size:14px;resize:vertical;min-height:80px;outline:none}
+    #extraBox textarea:focus{border-color:#6366f1}
+
+    /* generate btn */
+    .btn-generate{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;background:#111;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;margin-top:20px;transition:background .2s}
+    .btn-generate:hover{background:#333}
+    .btn-generate:disabled{background:#9ca3af;cursor:not-allowed}
+
+    /* existing paths */
+    .section-title{font-size:16px;font-weight:700;margin-bottom:14px;color:#111}
+    .path-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+    .path-item{background:#fff;border:1.5px solid #e5e7eb;border-radius:12px;padding:16px;cursor:pointer;transition:all .2s;position:relative}
+    .path-item:hover{border-color:#6366f1;box-shadow:0 4px 16px rgba(99,102,241,.1)}
+    .path-item h4{font-size:14px;font-weight:600;margin-bottom:4px;color:#111}
+    .path-item .pi-meta{font-size:12px;color:#9ca3af}
+    .pi-badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600;margin-top:6px}
+    .pi-course{background:#e0e7ff;color:#4338ca}
+    .pi-guide{background:#dcfce7;color:#16a34a}
+    .pi-roadmap{background:#fef9c3;color:#854d0e}
+
+    /* spinner */
+    .spinner{display:none;width:20px;height:20px;border:2.5px solid #fff3;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* empty state */
+    .empty{text-align:center;padding:32px;color:#9ca3af;font-size:14px}
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <a href="/home"><i class="fa-solid fa-arrow-left"></i> Back to Astrava AI</a>
+  <div class="topbar-right">
+    <span class="counter"><%= paths.length %> course<%= paths.length !== 1 ? 's' : '' %></span>
+    <a href="/home" class="badge-upgrade">✦ Upgrade</a>
+  </div>
+</div>
+
+<div class="main">
+  <h1>What can I help you learn?</h1>
+  <p class="sub">Enter a topic below to generate a personalized course for it</p>
+
+  <div class="card">
+    <label class="field-label">What can I help you learn?</label>
+    <input type="text" id="topicInput" placeholder="e.g. Python, Machine Learning, Data Structures" autofocus/>
+
+    <div style="margin-top:20px">
+      <label class="field-label">Choose the format</label>
+      <div class="format-grid">
+        <div class="fmt-card selected" data-fmt="course" onclick="selectFmt(this)">
+          <div class="fmt-icon"><i class="fa-solid fa-book-open"></i></div>
+          <div class="fmt-label">Course</div>
+        </div>
+        <div class="fmt-card" data-fmt="roadmap" onclick="selectFmt(this)">
+          <div class="fmt-icon"><i class="fa-solid fa-map"></i></div>
+          <div class="fmt-label">Roadmap</div>
+        </div>
+      </div>
+    </div>
+
+    <label class="check-row" onclick="toggleExtra()">
+      <input type="checkbox" id="extraCheck"/> Answer the following questions for a better <span id="fmtLabel">course</span>
+    </label>
+
+    <div id="extraBox">
+      <textarea id="extraText" placeholder="Your background, goals, pace preference…"></textarea>
+    </div>
+
+    <button class="btn-generate" id="genBtn" onclick="generate()">
+      <div class="spinner" id="spinner"></div>
+      <span id="genLabel">✦ Generate</span>
+    </button>
+  </div>
+
+  <!-- Existing paths -->
+  <% if (paths.length > 0) { %>
+  <div>
+    <div class="section-title">Your Learning Paths</div>
+    <div class="path-grid">
+      <% paths.forEach(p => { %>
+      <div class="path-item" onclick="openPath(this)" data-format="<%= p.format || 'course' %>" data-id="<%= p._id %>">
+        <h4><%= p.courseTitle || p.topic %></h4>
+        <div class="pi-meta"><%= p.level %> &bull; <%= p.days %> lessons</div>
+        <span class="pi-badge pi-<%= p.format || 'course' %>"><%= (p.format || 'course').charAt(0).toUpperCase() + (p.format || 'course').slice(1) %></span>
+      </div>
+      <% }) %>
+    </div>
+  </div>
+  <% } %>
+</div>
+
+<script>
+  // Reset button state when navigating back (bfcache)
+  window.addEventListener('pageshow', function(e) {
+    if (e.persisted) {
+      const btn = document.getElementById('genBtn');
+      const spinner = document.getElementById('spinner');
+      const label = document.getElementById('genLabel');
+      if (btn) btn.disabled = false;
+      if (spinner) spinner.style.display = 'none';
+      if (label) label.textContent = '✦ Generate';
+    }
+  });
+
+  let selectedFmt = 'course';
+
+  function selectFmt(el) {
+    document.querySelectorAll('.fmt-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedFmt = el.dataset.fmt;
+    document.getElementById('fmtLabel').textContent = selectedFmt;
+  }
+
+  function toggleExtra() {
+    const box = document.getElementById('extraBox');
+    box.style.display = box.style.display === 'block' ? 'none' : 'block';
+  }
+
+  async function generate() {
+    const topic = document.getElementById('topicInput').value.trim();
+    if (!topic) { document.getElementById('topicInput').focus(); return; }
+
+    const btn = document.getElementById('genBtn');
+    const spinner = document.getElementById('spinner');
+    const label  = document.getElementById('genLabel');
+    btn.disabled = true;
+    spinner.style.display = 'block';
+    label.textContent = 'Generating…';
+
+    try {
+      const extra = document.getElementById('extraText').value.trim();
+      const resp = await fetch('/learning-path/generate-course', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, format: selectedFmt, extraAnswers: extra })
+      });
+      const data = await resp.json();
+      if (data.ok && data.id) {
+        const fmt = data.format || selectedFmt || 'course';
+        const route = fmt === 'roadmap' ? '/learning-path-roadmap/' : '/learning-path-course/';
+        window.location.href = route + data.id;
+      } else {
+        alert('Generation failed. Please try again.');
+        btn.disabled = false; spinner.style.display = 'none'; label.textContent = '✦ Generate';
+      }
+    } catch (err) {
+      console.error(err);
+      alert('Network error. Try again.');
+      btn.disabled = false; spinner.style.display = 'none'; label.textContent = '✦ Generate';
+    }
+  }
+
+  function openPath(el) {
+    const fmt = el.dataset.format || 'course';
+    const id = el.dataset.id;
+    const route = fmt === 'roadmap' ? '/learning-path-roadmap/' : '/learning-path-course/';
+    window.location.href = route + id;
+  }
+
+  document.getElementById('topicInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') generate();
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Quiz — Astrava AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f2f5;min-height:100vh}
+    .topbar{display:flex;align-items:center;gap:14px;padding:12px 24px;background:#fff;border-bottom:1px solid #e5e7eb}
+    .back-btn{display:flex;align-items:center;gap:6px;color:#555;text-decoration:none;font-size:13px}
+    .back-btn:hover{color:#111}
+    .main{max-width:640px;margin:0 auto;padding:48px 20px 80px}
+
+    /* ── SETUP SCREEN ── */
+    #setupScreen h1{font-size:2rem;font-weight:800;text-align:center;margin-bottom:8px;color:#111}
+    .sub{text-align:center;color:#6b7280;margin-bottom:36px;font-size:15px}
+    label.field-label{display:block;font-size:14px;font-weight:600;color:#374151;margin-bottom:8px}
+    input[type=text]{width:100%;padding:14px 16px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:15px;outline:none;transition:border .2s}
+    input[type=text]:focus{border-color:#6366f1}
+    .format-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:20px 0;max-width:200px}
+    .fmt-card{padding:22px 14px;border:1.5px solid #e5e7eb;border-radius:12px;text-align:center;cursor:pointer;transition:all .2s;background:#fff;user-select:none}
+    .fmt-card:hover{border-color:#6366f1}
+    .fmt-card.selected{border-color:#111}
+    .fmt-card.selected .fmt-label{font-weight:700;color:#111}
+    .fmt-icon{font-size:1.4rem;color:#9ca3af;margin-bottom:8px}
+    .fmt-card.selected .fmt-icon{color:#111}
+    .fmt-label{font-size:14px;color:#6b7280}
+    .check-row{display:flex;align-items:center;gap:10px;padding:14px 16px;border:1.5px solid #e5e7eb;border-radius:10px;margin-top:4px;cursor:pointer;font-size:14px;color:#374151}
+    .check-row input{accent-color:#6366f1;width:16px;height:16px}
+    #extraBox2{display:none;margin-top:10px}
+    #extraBox2 textarea{width:100%;border:1.5px solid #e5e7eb;border-radius:10px;padding:12px;font-size:14px;resize:vertical;min-height:70px;outline:none}
+    .btn-generate{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;background:#111;color:#fff;border:none;border-radius:12px;font-size:16px;font-weight:600;cursor:pointer;margin-top:20px;transition:background .2s}
+    .btn-generate:hover{background:#333}
+    .btn-generate:disabled{background:#9ca3af;cursor:not-allowed}
+    .spinner{display:none;width:18px;height:18px;border:2.5px solid #fff3;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* ── QUIZ SCREEN ── */
+    #quizScreen{display:none}
+    .quiz-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;gap:12px}
+    .quiz-counter{font-size:14px;color:#6b7280}
+    .quiz-nav-btns{display:flex;gap:8px}
+    .qnav{width:32px;height:32px;border:1.5px solid #e5e7eb;border-radius:6px;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:#555}
+    .qnav:hover{border-color:#111;background:#111;color:#fff}
+    .qnav:disabled{opacity:.4;cursor:not-allowed}
+    .progress-track{flex:1;height:5px;background:#e5e7eb;border-radius:99px;overflow:hidden}
+    .progress-fill{height:100%;background:#6366f1;border-radius:99px;transition:width .4s}
+    .reload-btn{padding:5px 10px;border:1px solid #e5e7eb;border-radius:6px;background:#fff;cursor:pointer;font-size:12px;color:#555}
+    .reload-btn:hover{border-color:#111;background:#111;color:#fff}
+    .question-card{background:#fff;border-radius:14px;padding:32px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+    .q-text{font-size:1.2rem;font-weight:600;color:#111;margin-bottom:28px;line-height:1.4}
+    .options-list{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+    .option-btn{display:flex;align-items:center;gap:14px;padding:14px 18px;border:1.5px solid #e5e7eb;border-radius:10px;cursor:pointer;background:#fff;text-align:left;font-size:14px;color:#374151;transition:all .2s;width:100%}
+    .option-btn:hover:not(:disabled){border-color:#6366f1;background:#f5f3ff}
+    .option-btn .opt-circle{width:22px;height:22px;border-radius:50%;border:1.5px solid #d1d5db;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#6b7280}
+    .option-btn.correct{border-color:#22c55e;background:#f0fdf4}
+    .option-btn.correct .opt-circle{background:#22c55e;border-color:#22c55e;color:#fff}
+    .option-btn.wrong{border-color:#ef4444;background:#fff1f2}
+    .option-btn.wrong .opt-circle{background:#ef4444;border-color:#ef4444;color:#fff}
+    .skip-check{display:flex;justify-content:space-between;align-items:center}
+    .skip-btn{padding:10px 20px;border:1.5px solid #e5e7eb;border-radius:8px;background:#fff;cursor:pointer;font-size:14px;font-weight:500;color:#555}
+    .skip-btn:hover{border-color:#111}
+    .check-btn{padding:10px 24px;border:none;border-radius:8px;background:#9ca3af;color:#fff;cursor:pointer;font-size:14px;font-weight:600;transition:background .2s}
+    .check-btn.ready{background:#111}
+    .check-btn:hover.ready{background:#333}
+    .explanation{margin-top:16px;padding:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;font-size:13px;color:#166534;display:none;line-height:1.5}
+    .explanation.wrong-exp{background:#fff1f2;border-color:#fecaca;color:#991b1b}
+    /* open-ended */
+    .open-textarea{width:100%;min-height:120px;padding:12px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;resize:vertical;outline:none;line-height:1.6;margin-bottom:16px}
+    .open-textarea:focus{border-color:#6366f1}
+    .model-answer{margin-top:12px;padding:14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:13px;color:#1e40af;display:none;line-height:1.5}
+    /* result screen */
+    #resultScreen{display:none;text-align:center;padding:40px 0}
+    .result-icon{font-size:4rem;margin-bottom:16px}
+    .result-score{font-size:2.5rem;font-weight:800;color:#111;margin-bottom:8px}
+    .result-sub{color:#6b7280;font-size:16px;margin-bottom:32px}
+    .result-btn{padding:12px 28px;background:#111;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin:6px}
+    .result-btn.outline{background:#fff;color:#111;border:1.5px solid #e5e7eb}
+    .result-btn.outline:hover{border-color:#111}
+    .ai-note{text-align:center;color:#9ca3af;font-size:12px;margin-top:20px}
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <a href="/learning-path-home" class="back-btn"><i class="fa-solid fa-angle-left"></i> Back to AI Tutor</a>
+</div>
+
+<div class="main">
+
+  <!-- SETUP SCREEN -->
+  <div id="setupScreen">
+    <h1>Test your Knowledge</h1>
+    <p class="sub">Create a personalized quiz to test your understanding of any topic</p>
+
+    <label class="field-label">What topic would you like to quiz yourself on?</label>
+    <input type="text" id="quizTopic" placeholder="e.g., JavaScript Variables, Go Routines, System Design"/>
+
+    <div style="margin-top:20px">
+      <label class="field-label">Choose the format</label>
+      <div class="format-grid">
+        <div class="fmt-card selected" data-fmt="multi-choice" onclick="selectQuizFmt(this)">
+          <div class="fmt-icon"><i class="fa-solid fa-list-check"></i></div>
+          <div class="fmt-label">Multi-Choice</div>
+        </div>
+
+      </div>
+    </div>
+
+    <label class="check-row" onclick="toggleExtra2()">
+      <input type="checkbox" id="extraCheck2"/> Answer the following questions for a better result
+    </label>
+    <div id="extraBox2">
+      <textarea id="extraText2" placeholder="Your level, focus areas, time constraints…"></textarea>
+    </div>
+
+    <button class="btn-generate" id="quizGenBtn" onclick="generateQuiz()">
+      <div class="spinner" id="quizSpinner"></div>
+      <span id="quizGenLabel">✦ Generate Quiz</span>
+    </button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen">
+    <div class="quiz-topbar">
+      <button class="qnav" id="qPrev" onclick="goQ(-1)"><i class="fa-solid fa-angle-left"></i></button>
+      <span class="quiz-counter" id="qCounter">Question 1 of 10</span>
+      <button class="qnav" id="qNext" onclick="goQ(1)"><i class="fa-solid fa-angle-right"></i></button>
+      <div class="progress-track"><div class="progress-fill" id="qProgress" style="width:0%"></div></div>
+      <button class="reload-btn" onclick="resetQuiz()"><i class="fa-solid fa-rotate-right"></i></button>
+    </div>
+    <div class="question-card" id="questionCard"></div>
+    <p class="ai-note">AI can make mistakes, make sure to verify important information</p>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="resultScreen">
+    <div class="result-icon" id="resultIcon">🎉</div>
+    <div class="result-score" id="resultScore">0/0</div>
+    <div class="result-sub" id="resultSub">You scored 0%</div>
+    <div>
+      <button class="result-btn" onclick="resetQuiz()">Try Again</button>
+      <button class="result-btn outline" onclick="location.href='/learning-path-home'">Back to Courses</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let quizFmt = 'multi-choice';
+  let questions = [];
+  let currentQ  = 0;
+  let score     = 0;
+  let answered  = [];
+
+  // Prefill topic from URL param (when coming from lesson "Test My Knowledge")
+  const urlTopic = new URLSearchParams(window.location.search).get('topic');
+  if (urlTopic) document.getElementById('quizTopic').value = urlTopic;
+
+  function selectQuizFmt(el) {
+    document.querySelectorAll('#setupScreen .fmt-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    quizFmt = el.dataset.fmt;
+  }
+
+  function toggleExtra2() {
+    const b = document.getElementById('extraBox2');
+    b.style.display = b.style.display === 'block' ? 'none' : 'block';
+  }
+
+  async function generateQuiz() {
+    const topic = document.getElementById('quizTopic').value.trim();
+    if (!topic) { document.getElementById('quizTopic').focus(); return; }
+
+    const btn = document.getElementById('quizGenBtn');
+    const spinner = document.getElementById('quizSpinner');
+    const label = document.getElementById('quizGenLabel');
+    btn.disabled = true; spinner.style.display='block'; label.textContent='Generating…';
+
+    try {
+      const extra = document.getElementById('extraText2').value.trim();
+      const resp = await fetch('/learning-path/quiz/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, format: quizFmt, count: 10, extraContext: extra })
+      });
+      const data = await resp.json();
+      if (!data.ok || !data.questions?.length) throw new Error('No questions');
+
+      questions = data.questions;
+      answered  = new Array(questions.length).fill(null);
+      score     = 0;
+      currentQ  = 0;
+
+      document.getElementById('setupScreen').style.display = 'none';
+      document.getElementById('quizScreen').style.display  = 'block';
+      renderQuestion(0);
+    } catch (err) {
+      console.error(err);
+      alert('Quiz generation failed. Please try again.');
+      btn.disabled=false; spinner.style.display='none'; label.textContent='✦ Generate Quiz';
+    }
+  }
+
+  function renderQuestion(idx) {
+    currentQ = idx;
+    const q   = questions[idx];
+    const pct = ((idx + 1) / questions.length) * 100;
+    document.getElementById('qCounter').textContent = `Question ${idx+1} of ${questions.length}`;
+    document.getElementById('qProgress').style.width = pct + '%';
+    document.getElementById('qPrev').disabled = idx === 0;
+    document.getElementById('qNext').disabled = idx === questions.length - 1;
+
+    const card = document.getElementById('questionCard');
+
+    if (q.type === 'multi-choice' || !q.type) {
+      const opts = (q.options || []);
+      const letterMap = ['A','B','C','D'];
+      const alreadyAnswered = answered[idx] !== null;
+
+      card.innerHTML = `
+        <div class="q-text">${escHtml(q.question)}</div>
+        <div class="options-list" id="optsList">
+          ${opts.map((o, i) => `
+            <button class="option-btn ${alreadyAnswered ? (i===q.correctIndex?'correct':(answered[idx]===i?'wrong':'')) : ''}"
+              id="opt${i}" onclick="selectOpt(${i})" ${alreadyAnswered?'disabled':''}>
+              <div class="opt-circle">${letterMap[i]||i}</div>
+              ${escHtml(o)}
+            </button>`).join('')}
+        </div>
+        <div class="skip-check">
+          <button class="skip-btn" onclick="skipQ()">Skip Question</button>
+          <button class="check-btn ${alreadyAnswered?'ready':''}" id="checkBtn" onclick="checkAnswer()" ${!alreadyAnswered?'disabled':''}>Check Answer</button>
+        </div>
+        <div class="explanation ${alreadyAnswered&&answered[idx]!==q.correctIndex?'wrong-exp':''}" id="expBox" style="${alreadyAnswered?'display:block':'display:none'}">
+          ${alreadyAnswered ? (answered[idx]===q.correctIndex ? '✅ Correct! ' : `❌ The correct answer was: ${opts[q.correctIndex] || ''}. `) + escHtml(q.explanation||'') : ''}
+        </div>`;
+
+      // pre-select if already answered
+      if (alreadyAnswered) {
+        const sel = document.getElementById('opt' + answered[idx]);
+        if (sel) sel.style.outline = '2px solid #6366f1';
+      }
+    } else {
+      // open-ended
+      const alreadyAnswered = answered[idx] !== null;
+      card.innerHTML = `
+        <div class="q-text">${escHtml(q.question)}</div>
+        <textarea class="open-textarea" id="openAnswer" placeholder="Write your answer here…" ${alreadyAnswered?'disabled':''}>${answered[idx]||''}</textarea>
+        <div class="skip-check">
+          <button class="skip-btn" onclick="skipQ()">Skip Question</button>
+          <button class="check-btn ready" onclick="checkOpenAnswer()">Check Answer</button>
+        </div>
+        <div class="model-answer" id="modelBox" style="${alreadyAnswered?'display:block':'display:none'}">
+          <strong>Model Answer:</strong> ${escHtml(q.modelAnswer||'')}
+        </div>`;
+    }
+  }
+
+  function selectOpt(i) {
+    if (answered[currentQ] !== null) return; // already answered
+    document.querySelectorAll('.option-btn').forEach(b => b.style.outline='none');
+    document.getElementById('opt'+i).style.outline = '2px solid #6366f1';
+    const checkBtn = document.getElementById('checkBtn');
+    checkBtn.classList.add('ready');
+    checkBtn.disabled = false;
+    checkBtn._selectedIdx = i;
+  }
+
+  function checkAnswer() {
+    const checkBtn = document.getElementById('checkBtn');
+    const selectedIdx = checkBtn._selectedIdx;
+    if (selectedIdx === undefined || selectedIdx === null) return;
+    answered[currentQ] = selectedIdx;
+    const q = questions[currentQ];
+    const isCorrect = selectedIdx === q.correctIndex;
+    if (isCorrect) score++;
+
+    // re-render with result
+    renderQuestion(currentQ);
+
+    // auto-advance after 1.2s
+    if (currentQ < questions.length - 1) {
+      setTimeout(() => goQ(1), 1400);
+    } else {
+      setTimeout(showResults, 1400);
+    }
+  }
+
+  function checkOpenAnswer() {
+    const ans = document.getElementById('openAnswer').value.trim();
+    if (!ans) return;
+    answered[currentQ] = ans;
+    document.getElementById('openAnswer').disabled = true;
+    document.getElementById('modelBox').style.display = 'block';
+    score++; // open-ended always awards point (self-graded)
+    if (currentQ < questions.length - 1) {
+      setTimeout(() => goQ(1), 1800);
+    } else {
+      setTimeout(showResults, 1800);
+    }
+  }
+
+  function skipQ() {
+    if (answered[currentQ] === null) answered[currentQ] = -1;
+    if (currentQ < questions.length - 1) goQ(1);
+    else showResults();
+  }
+
+  function goQ(dir) {
+    const next = currentQ + dir;
+    if (next < 0 || next >= questions.length) return;
+    renderQuestion(next);
+  }
+
+  function showResults() {
+    document.getElementById('quizScreen').style.display   = 'none';
+    document.getElementById('resultScreen').style.display = 'block';
+    const pct = Math.round(score / questions.length * 100);
+    document.getElementById('resultScore').textContent = `${score}/${questions.length}`;
+    document.getElementById('resultSub').textContent   = `You scored ${pct}%`;
+    document.getElementById('resultIcon').textContent  = pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '💪';
+  }
+
+  function resetQuiz() {
+    questions=[]; answered=[]; score=0; currentQ=0;
+    document.getElementById('quizScreen').style.display   = 'none';
+    document.getElementById('resultScreen').style.display = 'none';
+    document.getElementById('setupScreen').style.display  = 'block';
+    const btn=document.getElementById('quizGenBtn');
+    btn.disabled=false;
+    document.getElementById('quizSpinner').style.display='none';
+    document.getElementById('quizGenLabel').textContent='✦ Generate Quiz';
+  }
+
+  function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>
